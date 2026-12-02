@@ -8,10 +8,13 @@
     "heroPhrases": ["education for children", "employment for women", "shelter for the elderly"],
     "mission": "Dishari is a nonprofit and nonpolitical organisation working to raise social awareness, provide rehabilitation, medical attention, education, legal aid and training to abandoned children and helpless women, build youth capacity, and nurture the next generation of leaders for a socially inclusive and economically sustainable Bangladesh.",
     "phone": "+880 1864-272727",
-    "phoneE164": "+8801864272727",
     "email": "info@dishari.orgs.bd",
     "address": "Momotaj Moholl, Road No. 8, House No. 1, Maijdee Housing Estate, Maijdee Court, Noakhali, Bangladesh",
-    "facebookUrl": "https://www.facebook.com/share/1FNyF5h8Qc/"
+    "facebookUrl": "https://www.facebook.com/share/1FNyF5h8Qc/",
+    "siteUrl": "https://dishari.orgs.bd",
+    "heroLead": "Shelter, care, education and skills training for abandoned children, vulnerable women and elderly women, so that every person has the chance to grow.",
+    "contactIntro": "Want to volunteer, support a project or learn more about our work? Call or message us. We'd love to hear from you.",
+    "socialImageBody": "Shelter, care, education and skills training for children and women in Noakhali, Bangladesh."
   },
   "serviceAreas": [
     {

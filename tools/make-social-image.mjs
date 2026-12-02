@@ -2,6 +2,7 @@ import { readFile, stat } from "node:fs/promises";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import sharp from "sharp";
+import content from "../src/content.json" with { type: "json" };
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const logoPath = resolve(root, "public/img/logo.png");
@@ -13,11 +14,10 @@ const brand = "#078a35";
 const brandDark = "#066c2d";
 const ink = "#17231b";
 const muted = "#4c5a50";
-const title = "Dishari";
-const tagline = "Dream of New Earth";
-const body =
-  "Shelter, care, education and skills training for children and women in Noakhali, Bangladesh.";
-const footer = "Since 2001  ·  dishari.orgs.bd";
+const title = content.site.name;
+const tagline = content.site.tagline;
+const body = content.site.socialImageBody;
+const footer = `Since ${content.site.establishedYear}  ·  ${content.site.siteUrl.replace(/^https?:\/\//, "")}`;
 
 const escapeXml = (text) =>
   text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

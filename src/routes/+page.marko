@@ -1,5 +1,8 @@
 import content from "../content.json" with { type: "json" };
 import { dhakaYear } from "../lib/date.js";
+import { phoneLinks } from "../lib/phone.js";
+
+<const/phone=phoneLinks(content.site.phone)>
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__inner">
@@ -9,10 +12,7 @@ import { dhakaYear } from "../lib/date.js";
         ${content.site.name} provides
         <span class="hero__phrase" data-rotate>${content.site.heroPhrases[0]}</span>
       </h1>
-      <p class="hero__lead">
-        Shelter, care, education and skills training for abandoned children, vulnerable women and
-        elderly women, so that every person has the chance to grow.
-      </p>
+      <p class="hero__lead">${content.site.heroLead}</p>
       <div class="hero__actions">
         <a class="btn btn--primary" href="#projects">
           Our projects${" "}
@@ -145,18 +145,15 @@ import { dhakaYear } from "../lib/date.js";
     <div class="contact__intro">
       <p class="eyebrow">Contact</p>
       <h2 id="contact-title" class="section__title">Get in touch</h2>
-      <p class="lead">
-        Want to volunteer, support a project or learn more about our work? Call or message us. We'd
-        love to hear from you.
-      </p>
+      <p class="lead">${content.site.contactIntro}</p>
       <div class="contact__actions">
-        <a class="btn btn--primary" href="tel:" + content.site.phoneE164>
+        <a class="btn btn--primary" href="tel:" + phone.tel>
           <icon name="phone" size=18/>
           ${" "}Call us
         </a>
         <a
           class="btn btn--whatsapp"
-          href="https://wa.me/" + content.site.phoneE164.replace("+", "")
+          href="https://wa.me/" + phone.whatsapp
           rel="noopener"
           target="_blank"
         >
@@ -172,7 +169,7 @@ import { dhakaYear } from "../lib/date.js";
         </span>
         <div>
           <h3>Phone &amp; WhatsApp</h3>
-          <a href="tel:" + content.site.phoneE164>${content.site.phone}</a>
+          <a href="tel:" + phone.tel>${content.site.phone}</a>
         </div>
       </li>
       <li class="contact__item">

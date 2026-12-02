@@ -1,162 +1,183 @@
 import content from "../content.json" with { type: "json" };
 import { dhakaYear } from "../lib/date.js";
 import { getPageMetadata } from "../page-metadata.js";
+import { phoneLinks } from "../lib/phone.js";
 
-<const/pageMetadata=getPageMetadata($global.route, $global.meta)>
+<if=$global.meta?.errorStatus === 500>
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Server error</title>
+      <link rel="stylesheet" href="/css/site.css">
+    </head>
+    <body>
+      <main id="main">
+        <${input.content}/>
+      </main>
+    </body>
+  </html>
+</if>
+<else>
+  <const/phone=phoneLinks(content.site.phone)>
+  <const/pageMetadata=getPageMetadata($global.route, $global.meta)>
 
-<!doctype html>
-<html lang="en">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content=content.site.summary>
-    <meta name="color-scheme" content="light dark">
-    <meta name="theme-color" content="#078a35">
-    <title>${pageMetadata.title}</title>
-    <if=pageMetadata.canonicalUrl>
-      <link rel="canonical" href=pageMetadata.canonicalUrl>
-    </if>
-    <meta property="og:type" content="website">
-    <meta property="og:site_name" content=content.site.name>
-    <meta property="og:locale" content="en_GB">
-    <meta property="og:title" content=pageMetadata.title>
-    <meta property="og:description" content=content.site.summary>
-    <if=pageMetadata.ogUrl>
-      <meta property="og:url" content=pageMetadata.ogUrl>
-    </if>
-    <meta property="og:image" content="https://dishari.orgs.bd/img/social-preview.png">
-    <meta property="og:image:type" content="image/png">
-    <meta property="og:image:width" content="1200">
-    <meta property="og:image:height" content="630">
-    <meta
-      property="og:image:alt"
-      content=(
-        content.site.name +
-        " logo with the text: " +
-        content.site.tagline +
-        ". Since " +
-        content.site.establishedYear +
-        "."
-      )
-    >
-    <meta name="twitter:card" content="summary_large_image">
-    <meta name="twitter:title" content=pageMetadata.title>
-    <meta name="twitter:description" content=content.site.summary>
-    <meta name="twitter:image" content="https://dishari.orgs.bd/img/social-preview.png">
-    <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
-    <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
-    <html-script src="/js/theme-init.js"/>
-    <link rel="stylesheet" href="/css/site.css">
-    <noscript>
-      <link rel="stylesheet" href="/css/noscript.css">
-    </noscript>
-  </head>
-  <body>
-    <a class="skip-link" href="#main">Skip to content</a>
-    <header class="site-header" data-header>
-      <div class="container site-header__inner">
-        <a class="brand" href="/" aria-label=content.site.name + " home">
-          <img src="/img/logo.png" alt="" width="405" height="574" class="brand__logo">
-        </a>
-        <div class="header-actions">
-          <button
-            class="theme-switch"
-            type="button"
-            role="switch"
-            aria-checked="false"
-            aria-label="Dark theme"
-            data-theme-toggle
-            hidden
-          >
-            <span class="theme-switch__sky theme-switch__sky--day" aria-hidden="true"/>
-            <span class="theme-switch__sky theme-switch__sky--night" aria-hidden="true"/>
-            <span class="theme-switch__stars" aria-hidden="true">
-              <for|_star| of=[1, 2, 3, 4, 5, 6, 7, 8, 9]><i/></for>
-            </span>
-            <svg
-              class="theme-switch__clouds"
-              viewBox="0 0 64 32"
-              aria-hidden="true"
-              focusable="false"
+  <!doctype html>
+  <html lang="en">
+    <head>
+      <meta charset="utf-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <meta name="description" content=content.site.summary>
+      <meta name="color-scheme" content="light dark">
+      <meta name="theme-color" content="#078a35">
+      <title>${pageMetadata.title}</title>
+      <if=pageMetadata.canonicalUrl>
+        <link rel="canonical" href=pageMetadata.canonicalUrl>
+      </if>
+      <meta property="og:type" content="website">
+      <meta property="og:site_name" content=content.site.name>
+      <meta property="og:locale" content="en_GB">
+      <meta property="og:title" content=pageMetadata.title>
+      <meta property="og:description" content=content.site.summary>
+      <if=pageMetadata.ogUrl>
+        <meta property="og:url" content=pageMetadata.ogUrl>
+      </if>
+      <meta property="og:image" content=content.site.siteUrl + "/img/social-preview.png">
+      <meta property="og:image:type" content="image/png">
+      <meta property="og:image:width" content="1200">
+      <meta property="og:image:height" content="630">
+      <meta
+        property="og:image:alt"
+        content=(
+          content.site.name +
+          " logo with the text: " +
+          content.site.tagline +
+          ". Since " +
+          content.site.establishedYear +
+          "."
+        )
+      >
+      <meta name="twitter:card" content="summary_large_image">
+      <meta name="twitter:title" content=pageMetadata.title>
+      <meta name="twitter:description" content=content.site.summary>
+      <meta name="twitter:image" content=content.site.siteUrl + "/img/social-preview.png">
+      <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
+      <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+      <html-script src="/js/theme-init.js"/>
+      <link rel="stylesheet" href="/css/site.css">
+      <noscript>
+        <link rel="stylesheet" href="/css/noscript.css">
+      </noscript>
+    </head>
+    <body>
+      <a class="skip-link" href="#main">Skip to content</a>
+      <header class="site-header" data-header>
+        <div class="container site-header__inner">
+          <a class="brand" href="/" aria-label=content.site.name + " home">
+            <img src="/img/logo.png" alt="" width="405" height="574" class="brand__logo">
+          </a>
+          <div class="header-actions">
+            <button
+              class="theme-switch"
+              type="button"
+              role="switch"
+              aria-checked="false"
+              aria-label="Dark theme"
+              data-theme-toggle
+              hidden
             >
-              <path
-                class="theme-switch__cloud theme-switch__cloud--back"
-                d="M30 31c-1-5 3-9 8-8 1-5 7-7 11-4 3-2 8 0 8 4 4 0 7 3 7 8Z"
-              />
-              <path
-                class="theme-switch__cloud"
-                d="M3 31c-1-4 2-7 6-7 1-6 8-9 13-5 3-3 9-2 10 3 4-1 8 2 8 6 0 1 0 2-1 3Z"
-              />
-            </svg>
-            <span class="theme-switch__knob" aria-hidden="true">
-              <span class="theme-switch__sun"/><span class="theme-switch__moon"><i/><i/><i/></span>
-            </span>
-          </button>
-          <button
-            class="nav-toggle"
-            type="button"
-            aria-controls="site-nav"
-            aria-expanded="false"
-            data-nav-toggle
-          >
-            <span class="nav-toggle__open">
-              <icon name="menu"/>
-            </span>
-            <span class="nav-toggle__close">
-              <icon name="close"/>
-            </span>
-            <span class="visually-hidden">Menu</span>
-          </button>
+              <span class="theme-switch__sky theme-switch__sky--day" aria-hidden="true"/>
+              <span class="theme-switch__sky theme-switch__sky--night" aria-hidden="true"/>
+              <span class="theme-switch__stars" aria-hidden="true">
+                <for|_star| of=[1, 2, 3, 4, 5, 6, 7, 8, 9]><i/></for>
+              </span>
+              <svg
+                class="theme-switch__clouds"
+                viewBox="0 0 64 32"
+                aria-hidden="true"
+                focusable="false"
+              >
+                <path
+                  class="theme-switch__cloud theme-switch__cloud--back"
+                  d="M30 31c-1-5 3-9 8-8 1-5 7-7 11-4 3-2 8 0 8 4 4 0 7 3 7 8Z"
+                />
+                <path
+                  class="theme-switch__cloud"
+                  d="M3 31c-1-4 2-7 6-7 1-6 8-9 13-5 3-3 9-2 10 3 4-1 8 2 8 6 0 1 0 2-1 3Z"
+                />
+              </svg>
+              <span class="theme-switch__knob" aria-hidden="true">
+                <span class="theme-switch__sun"/>
+                <span class="theme-switch__moon"><i/><i/><i/></span>
+              </span>
+            </button>
+            <button
+              class="nav-toggle"
+              type="button"
+              aria-controls="site-nav"
+              aria-expanded="false"
+              data-nav-toggle
+            >
+              <span class="nav-toggle__open">
+                <icon name="menu"/>
+              </span>
+              <span class="nav-toggle__close">
+                <icon name="close"/>
+              </span>
+              <span class="visually-hidden">Menu</span>
+            </button>
+          </div>
+          <nav id="site-nav" class="site-nav" aria-label="Main" data-nav>
+            <ul role="list">
+              <li><a href="/#about">About</a></li>
+              <li><a href="/#services">Services</a></li>
+              <li><a href="/#projects">Projects</a></li>
+              <li><a href="/#training">Training</a></li>
+              <li><a class="site-nav__cta" href="/#contact">Contact us</a></li>
+            </ul>
+          </nav>
         </div>
-        <nav id="site-nav" class="site-nav" aria-label="Main" data-nav>
-          <ul role="list">
-            <li><a href="/#about">About</a></li>
-            <li><a href="/#services">Services</a></li>
-            <li><a href="/#projects">Projects</a></li>
-            <li><a href="/#training">Training</a></li>
-            <li><a class="site-nav__cta" href="/#contact">Contact us</a></li>
+      </header>
+      <main id="main">
+        <${input.content}/>
+      </main>
+      <footer class="site-footer">
+        <div class="container site-footer__inner">
+          <p class="site-footer__copy">
+            © ${content.site.establishedYear}–${dhakaYear()} ${content.site.name}. All rights reserved.
+          </p>
+          <ul class="site-footer__links" role="list">
+            <li>
+              <a
+                href=content.site.facebookUrl
+                rel="noopener"
+                target="_blank"
+                aria-label="Facebook (opens in a new tab)"
+              >
+                <icon name="facebook" size=18/>
+              </a>
+            </li>
+            <li>
+              <a
+                href="https://wa.me/" + phone.whatsapp
+                rel="noopener"
+                target="_blank"
+                aria-label="WhatsApp (opens in a new tab)"
+              >
+                <icon name="whatsapp" size=18/>
+              </a>
+            </li>
+            <li>
+              <a href="mailto:" + content.site.email aria-label="Email " + content.site.name>
+                <icon name="mail" size=18/>
+              </a>
+            </li>
+            <li><a href="#main" class="site-footer__top">Back to top ↑</a></li>
           </ul>
-        </nav>
-      </div>
-    </header>
-    <main id="main">
-      <${input.content}/>
-    </main>
-    <footer class="site-footer">
-      <div class="container site-footer__inner">
-        <p class="site-footer__copy">
-          © ${content.site.establishedYear}–${dhakaYear()} ${content.site.name}. All rights reserved.
-        </p>
-        <ul class="site-footer__links" role="list">
-          <li>
-            <a
-              href=content.site.facebookUrl
-              rel="noopener"
-              target="_blank"
-              aria-label="Facebook (opens in a new tab)"
-            >
-              <icon name="facebook" size=18/>
-            </a>
-          </li>
-          <li>
-            <a
-              href="https://wa.me/" + content.site.phoneE164.replace("+", "")
-              rel="noopener"
-              target="_blank"
-              aria-label="WhatsApp (opens in a new tab)"
-            >
-              <icon name="whatsapp" size=18/>
-            </a>
-          </li>
-          <li>
-            <a href="mailto:" + content.site.email aria-label="Email " + content.site.name>
-              <icon name="mail" size=18/>
-            </a>
-          </li>
-          <li><a href="#main" class="site-footer__top">Back to top ↑</a></li>
-        </ul>
-      </div>
-    </footer>
-    <html-script src="/js/site.js" defer/>
-  </body>
-</html>
+        </div>
+      </footer>
+      <html-script src="/js/site.js" defer/>
+    </body>
+  </html>
+</else>

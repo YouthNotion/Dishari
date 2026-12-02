@@ -6,6 +6,8 @@ import content from "../src/content.json" with { type: "json" };
 import { getPageMetadata } from "../src/page-metadata.js";
 import homeMetadata from "../src/routes/+meta.js";
 import { setErrorPageMetadata } from "../src/routes/+middleware.js";
+import { phoneLinks } from "../src/lib/phone.js";
+import { hasIcon } from "../src/lib/icons.js";
 
 const { projects, serviceAreas, site, trainings } = content;
 
@@ -14,7 +16,7 @@ const root = fileURLToPath(new URL("..", import.meta.url));
 test("organisation identity and contact details are present", () => {
   assert.equal(site.name, "Dishari");
   assert.equal(site.establishedYear, 2001);
-  assert.equal(site.phoneE164, "+8801864272727");
+  assert.equal("phoneE164" in site, false);
   assert.equal(site.email, "info@dishari.orgs.bd");
   assert.ok(site.summary.length >= 100 && site.summary.length <= 160);
 });
@@ -77,4 +79,124 @@ test("error page metadata does not claim the homepage", async () => {
   assert.equal(homepage.title, "Dishari · Dream of New Earth");
   assert.equal(homepage.canonicalUrl, "https://dishari.orgs.bd/");
   assert.equal(homepage.ogUrl, "https://dishari.orgs.bd/");
+});
+
+test("phone links are derived from the displayed number", () => {
+  assert.deepEqual(phoneLinks(site.phone), {
+    tel: "+8801864272727",
+    whatsapp: "8801864272727",
+  });
+});
+
+test("icon names are recognized only when the icon is supported", () => {
+  assert.equal(hasIcon("phone"), true);
+  assert.equal(hasIcon("not-an-icon"), false);
+});
+
+function createMiddlewareContext(accept) {
+  const request = new Request("https://dishari.orgs.bd/", {
+    headers: { accept },
+  });
+
+  return {
+    meta: {},
+    method: "GET",
+    request,
+    url: new URL(request.url),
+    render: () => new Response("rendered"),
+  };
+}
+
+test("error middleware preserves streaming for successful responses", async () => {
+  const context = createMiddlewareContext("text/html");
+  const encoder = new TextEncoder();
+  let releaseSecondChunk;
+  const secondChunkReady = new Promise((resolve) => {
+    releaseSecondChunk = resolve;
+  });
+  const source = new ReadableStream({
+    start(controller) {
+      controller.enqueue(encoder.encode("first chunk"));
+      secondChunkReady.then(() => {
+        controller.enqueue(encoder.encode("second chunk"));
+        controller.close();
+      });
+    },
+  });
+
+  const response = await setErrorPageMetadata(context, () => new Response(source));
+  const reader = response.body.getReader();
+  const decoder = new TextDecoder();
+
+  try {
+    assert.equal(decoder.decode((await reader.read()).value), "first chunk");
+    let secondReadFinished = false;
+    const secondRead = reader.read().then((result) => {
+      secondReadFinished = true;
+      return result;
+    });
+
+    await new Promise((resolve) => setTimeout(resolve, 20));
+    assert.equal(secondReadFinished, false);
+
+    releaseSecondChunk();
+    assert.equal(decoder.decode((await secondRead).value), "second chunk");
+    assert.equal((await reader.read()).done, true);
+  } finally {
+    releaseSecondChunk();
+    reader.releaseLock();
+  }
+});
+
+test("error middleware logs failures and negotiates the fallback response", async () => {
+  const originalConsoleError = console.error;
+  const loggedErrors = [];
+  console.error = (...args) => loggedErrors.push(args);
+
+  try {
+    const htmlError = new Error("private render details");
+    const htmlContext = createMiddlewareContext("text/html");
+    const htmlResponse = await setErrorPageMetadata(
+      htmlContext,
+      () =>
+        new Response(
+          new ReadableStream({
+            start(controller) {
+              controller.error(htmlError);
+            },
+          }),
+        ),
+    );
+
+    assert.equal(htmlResponse.status, 500);
+    assert.match(htmlResponse.headers.get("content-type"), /text\/html/);
+    const htmlBody = await htmlResponse.text();
+    assert.match(htmlBody, /Something went wrong/);
+    assert.doesNotMatch(htmlBody, /private render details/);
+
+    const textError = new Error("private handler details");
+    const textContext = createMiddlewareContext("application/json");
+    const textResponse = await setErrorPageMetadata(textContext, () => {
+      throw textError;
+    });
+
+    assert.equal(textResponse.status, 500);
+    assert.match(textResponse.headers.get("content-type"), /text\/plain/);
+    assert.equal(await textResponse.text(), "Internal Server Error");
+
+    for (const accept of ["text/html;q=0, application/json", "text/html;q=0, */*;q=1"]) {
+      const declinedHtmlContext = createMiddlewareContext(accept);
+      const declinedHtmlResponse = await setErrorPageMetadata(declinedHtmlContext, () => {
+        throw new Error("private handler details");
+      });
+
+      assert.match(declinedHtmlResponse.headers.get("content-type"), /text\/plain/);
+      assert.equal(await declinedHtmlResponse.text(), "Internal Server Error");
+    }
+
+    assert.ok(loggedErrors.some((args) => args.includes(htmlError)));
+    assert.ok(loggedErrors.some((args) => args.includes(textError)));
+  } finally {
+    console.error = originalConsoleError;
+  }
 });
