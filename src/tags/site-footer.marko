@@ -1,0 +1,41 @@
+import content from "../content.json" with { type: "json" };
+import { dhakaYear } from "../lib/date.ts";
+import { phoneLinks } from "../lib/phone.ts";
+
+<const/phone=phoneLinks(content.site.phone)>
+
+<footer class="site-footer">
+  <div class="container site-footer__inner">
+    <p class="site-footer__copy">
+      © ${content.site.establishedYear}–${dhakaYear()} ${content.site.name}. All rights reserved.
+    </p>
+    <ul class="site-footer__links" role="list">
+      <li>
+        <a
+          href=content.site.facebookUrl
+          rel="noopener"
+          target="_blank"
+          aria-label="Facebook (opens in a new tab)"
+        >
+          <icon name="facebook" size=18/>
+        </a>
+      </li>
+      <li>
+        <a
+          href="https://wa.me/" + phone.whatsapp
+          rel="noopener"
+          target="_blank"
+          aria-label="WhatsApp (opens in a new tab)"
+        >
+          <icon name="whatsapp" size=18/>
+        </a>
+      </li>
+      <li>
+        <a href="mailto:" + content.site.email aria-label="Email " + content.site.name>
+          <icon name="mail" size=18/>
+        </a>
+      </li>
+      <li><a href="#main" class="site-footer__top">Back to top ↑</a></li>
+    </ul>
+  </div>
+</footer>

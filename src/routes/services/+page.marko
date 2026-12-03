@@ -1,0 +1,26 @@
+import content from "../../content.json" with { type: "json" };
+
+<section class="section page-intro" aria-labelledby="page-title">
+  <div class="container">
+    <page-heading
+      eyebrow=content.pages.services.eyebrow
+      title=content.pages.services.title
+      description=content.pages.services.description
+    />
+    <div class="grid grid--3">
+      <for|area| of=content.serviceAreas by="title">
+        <article class="card service">
+          <div class="service__icon">
+            <icon name=area.icon size=28/>
+          </div>
+          <h2 class="card__title">${area.title}</h2>
+          <ul class="service__list" role="list">
+            <for|item| of=area.items>
+              <li>${item}</li>
+            </for>
+          </ul>
+        </article>
+      </for>
+    </div>
+  </div>
+</section>

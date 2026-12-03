@@ -9,12 +9,97 @@
     "mission": "Dishari is a nonprofit and nonpolitical organisation working to raise social awareness, provide rehabilitation, medical attention, education, legal aid and training to abandoned children and helpless women, build youth capacity, and nurture the next generation of leaders for a socially inclusive and economically sustainable Bangladesh.",
     "phone": "+880 1864-272727",
     "email": "info@dishari.orgs.bd",
+    "hrEmail": "hr@dishari.orgs.bd",
     "address": "Momotaj Moholl, Road No. 8, House No. 1, Maijdee Housing Estate, Maijdee Court, Noakhali, Bangladesh",
     "facebookUrl": "https://www.facebook.com/share/1FNyF5h8Qc/",
     "siteUrl": "https://dishari.orgs.bd",
     "heroLead": "Shelter, care, education and skills training for abandoned children, vulnerable women and elderly women, so that every person has the chance to grow.",
     "contactIntro": "Want to volunteer, support a project or learn more about our work? Call or message us. We'd love to hear from you.",
     "socialImageBody": "Shelter, care, education and skills training for children and women in Noakhali, Bangladesh."
+  },
+  "pages": {
+    "home": {
+      "exploreEyebrow": "Discover Dishari",
+      "exploreTitle": "Learn about our work",
+      "links": [
+        {
+          "title": "About us",
+          "description": "Learn about Dishari's mission and work in Noakhali since 2001.",
+          "href": "/about"
+        },
+        {
+          "title": "Services",
+          "description": "See how we support disadvantaged communities and the environment.",
+          "href": "/services"
+        },
+        {
+          "title": "Projects",
+          "description": "Explore our shelter and support programmes for children and women.",
+          "href": "/projects"
+        },
+        {
+          "title": "Training",
+          "description": "Discover practical skills programmes that support independence.",
+          "href": "/training"
+        },
+        {
+          "title": "Contact",
+          "description": "Get in touch to learn more, volunteer or support our work.",
+          "href": "/contact"
+        },
+        {
+          "title": "Get involved",
+          "description": "Interested in working with Dishari? Send your resume/CV to our HR team.",
+          "href": "/get-involved"
+        }
+      ]
+    },
+    "about": {
+      "navigationTitle": "About",
+      "eyebrow": "Our story",
+      "title": "About us",
+      "description": "A nonprofit and nonpolitical organisation serving communities in Noakhali since 2001.",
+      "missionTitle": "Our mission",
+      "imageAlt": "Women and children gathered at a Dishari community session"
+    },
+    "services": {
+      "navigationTitle": "Services",
+      "eyebrow": "What we do",
+      "title": "Our services",
+      "description": "We work across social support, environmental care, and programmes for women and children."
+    },
+    "projects": {
+      "navigationTitle": "Projects",
+      "eyebrow": "Shelter, care and a future",
+      "title": "Our projects",
+      "description": "Our shelter projects provide practical support tailored to the needs of children, women and older people."
+    },
+    "training": {
+      "navigationTitle": "Training",
+      "eyebrow": "Skills for independence",
+      "title": "Our training programmes",
+      "description": "Practical skills in sewing, embroidery and agriculture help women build knowledge and livelihoods."
+    },
+    "contact": {
+      "navigationTitle": "Contact us",
+      "eyebrow": "Contact",
+      "title": "Get in touch",
+      "phoneTitle": "Phone & WhatsApp",
+      "emailTitle": "Email",
+      "facebookTitle": "Facebook",
+      "addressTitle": "Address",
+      "facebookLink": "Follow us on Facebook"
+    },
+    "getInvolved": {
+      "navigationTitle": "Get involved",
+      "eyebrow": "Employment and collaboration",
+      "title": "Careers and partnerships",
+      "description": "Prospective applicants and organisations interested in working with Dishari are welcome to contact our team.",
+      "employmentTitle": "Employment enquiries",
+      "employmentDescription": "Please send your resume/CV to our Human Resources team.",
+      "partnershipTitle": "Corporate partnerships and collaboration",
+      "partnershipDescription": "For corporate partnerships, collaboration or cooperation, please contact us by email."
+    }
   },
   "serviceAreas": [
     {

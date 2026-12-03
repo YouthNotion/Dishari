@@ -1,0 +1,39 @@
+import content from "../content.json" with { type: "json" };
+
+<header class="site-header" data-header>
+  <div class="container site-header__inner">
+    <a class="brand" href="/" aria-label=content.site.name + " home">
+      <img src="/img/logo.png" alt="" width="405" height="574" class="brand__logo">
+    </a>
+    <div class="header-actions">
+      <theme-switch/>
+      <button
+        class="nav-toggle"
+        type="button"
+        aria-controls="site-nav"
+        aria-expanded="false"
+        data-nav-toggle
+      >
+        <span class="nav-toggle__open">
+          <icon name="menu"/>
+        </span>
+        <span class="nav-toggle__close">
+          <icon name="close"/>
+        </span>
+        <span class="visually-hidden">Menu</span>
+      </button>
+    </div>
+    <nav id="site-nav" class="site-nav" aria-label="Main" data-nav>
+      <ul role="list">
+        <li><a href="/about">${content.pages.about.navigationTitle}</a></li>
+        <li><a href="/services">${content.pages.services.navigationTitle}</a></li>
+        <li><a href="/projects">${content.pages.projects.navigationTitle}</a></li>
+        <li><a href="/training">${content.pages.training.navigationTitle}</a></li>
+        <li><a href="/get-involved">${content.pages.getInvolved.navigationTitle}</a></li>
+        <li>
+          <a class="site-nav__cta" href="/contact">${content.pages.contact.navigationTitle}</a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+</header>

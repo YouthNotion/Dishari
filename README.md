@@ -11,9 +11,13 @@ accounts or forms.
 - **Marko templates** use the `.marko` extension.
 - **Responsive and accessible:** semantic HTML, keyboard focus, reduced-motion support and
   layouts audited from 320 to 1440 pixels.
+- **Multi-page navigation:** About, Services, Projects, Training, Get involved and Contact each
+  have a dedicated route and page-specific metadata.
 - **Light and dark themes:** follows the visitor's OS by default, with a day/night switch.
 - **Progressive enhancement:** the main content works without JavaScript; same-origin scripts
   add the navigation, theme and hero interactions. The theme bootstrap runs before first paint.
+- **TypeScript:** application modules are type-checked; browser TypeScript is compiled to
+  same-origin JavaScript before development and production builds. Tests and tools remain JavaScript.
 - **Secure by default:** same-origin CSP and security headers, no third-party fonts, scripts or
   CDNs.
 
@@ -27,7 +31,8 @@ npm run dev
 ```
 
 Open <http://localhost:3000>. Marko Run and Vite reload the browser as you save `.marko`, data
-and CSS files.
+and CSS files. After changing browser TypeScript, run `npm run build:client` to refresh its
+same-origin JavaScript output.
 
 ## Checks
 
@@ -37,9 +42,9 @@ npm run check
 npm test
 ```
 
-`npm run format` formats Marko, build tooling, docs and CI configuration. `npm run check` checks formatting
-and builds the production Vercel output. `npm test` checks the content data and required image
-assets. CI also serves the production output with its configured security headers and runs the
+`npm run format` formats TypeScript, JavaScript tests/tools, Marko, docs and CI configuration.
+`npm run check` checks formatting, type-checks and builds the production Vercel output. `npm test`
+checks the content data and required image assets. CI also serves the production output with its configured security headers and runs the
 theme and responsive browser checks in headless Chrome. For local visual or CSS checks, run them
 against a dev server (Node 22+, no additional npm packages):
 
@@ -65,21 +70,25 @@ changed and why. Do not merge your own pull request.
 
 ## Editing site content
 
-| To change…                               | Edit                                                          |
-| ---------------------------------------- | ------------------------------------------------------------- |
-| Contact details, mission, hero phrases   | `site` in `src/content.json`                                  |
-| Services, projects, training programmes  | `serviceAreas`, `projects`, `trainings` in `src/content.json` |
-| Page structure                           | `src/routes/+page.marko`                                      |
-| Navigation, theme switch and hero motion | `public/js/site.js`                                           |
-| Document, metadata, header and footer    | `src/routes/+layout.marko`                                    |
-| Icons                                    | `src/tags/icon.marko`                                         |
-| Styles and colour tokens                 | `public/css/site.css`                                         |
-| Theme bootstrap                          | `public/js/theme-init.js`                                     |
-| Images and favicons                      | `public/img/` and `public/`                                   |
+| To change…                                                 | Edit                                                          |
+| ---------------------------------------------------------- | ------------------------------------------------------------- |
+| Contact details, mission, hero phrases                     | `site` in `src/content.json`                                  |
+| Services, projects, training programmes                    | `serviceAreas`, `projects`, `trainings` in `src/content.json` |
+| Home page structure                                        | `src/routes/+page.marko`                                      |
+| About, services, projects, training, get involved, contact | Their `+page.marko` files in `src/routes/<page>/`             |
+| Navigation, theme switch and hero motion                   | `src/client/site.ts`                                          |
+| Document and metadata                                      | `src/routes/+layout.marko`                                    |
+| Shared header, footer, theme switch and page headings      | `src/tags/`                                                   |
+| Icons                                                      | `src/tags/icon.marko`                                         |
+| Styles and colour tokens                                   | `public/css/site.css`                                         |
+| Theme bootstrap source                                     | `src/client/theme-init.ts`                                    |
+| Images and favicons                                        | `public/img/` and `public/`                                   |
 
 Colours in `site.css` are semantic `light-dark()` tokens. Use or add tokens rather than
 hard-coding component colours. Keep the day/night switch's illustrative colours as its existing
 exception. The logo is the original full mark and wordmark; do not recolour, crop or redraw it.
+Browser scripts are authored in `src/client/` and compiled into `public/js/`; do not edit the
+generated JavaScript files. The theme bootstrap output must remain synchronous before the stylesheet.
 
 ## Vercel deployment
 
@@ -104,19 +113,32 @@ see [`docs/email-setup.md`](docs/email-setup.md).
 
 ```text
 src/
+  client/                browser TypeScript sources (compiled to public/js/)
   content.json           all site copy and contact details
   routes/
-    +layout.marko        document, metadata, header and footer
+    +layout.marko        document and metadata
     +page.marko          home page
+    about/               about page and metadata
+    services/            services page and metadata
+    projects/            projects page and metadata
+    training/            training page and metadata
+    contact/             contact page and metadata
+    get-involved/        recruitment information and metadata
     +404.marko           not-found response
     +500.marko           server-error response
-    healthz+handler.js   uptime-check endpoint
+    +meta.ts             home page metadata
+    +middleware.ts       error handling
+    healthz+handler.ts   uptime-check endpoint
   tags/
     icon.marko           reusable inline SVG icons
+    page-heading.marko     shared heading for content pages
+    site-header.marko      site navigation and branding
+    site-footer.marko      social links and copyright
+    theme-switch.marko     accessible theme toggle markup
 public/
   css/                   site.css and no-JavaScript fallback
   img/                   logo, photographs, icons and link preview
-  js/                    theme bootstrap and CSP-safe progressive enhancements
+  js/                    generated same-origin JavaScript output
   favicon.ico, robots.txt
 tools/                   image generator, browser audits and Vercel headers setup
 .github/workflows/       Node/Marko CI

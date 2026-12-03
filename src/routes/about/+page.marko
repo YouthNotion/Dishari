@@ -1,0 +1,26 @@
+import content from "../../content.json" with { type: "json" };
+
+<section class="section page-intro" aria-labelledby="page-title">
+  <div class="container">
+    <page-heading
+      eyebrow=content.pages.about.eyebrow
+      title=content.pages.about.title
+      description=content.pages.about.description
+    />
+    <div class="split">
+      <div>
+        <h2>${content.pages.about.missionTitle}</h2>
+        <p class="lead">${content.site.mission}</p>
+      </div>
+      <figure class="split__media">
+        <img
+          src="/img/about.jpg"
+          alt=content.pages.about.imageAlt
+          width="1200"
+          height="900"
+          fetchpriority="high"
+        >
+      </figure>
+    </div>
+  </div>
+</section>

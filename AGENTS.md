@@ -38,7 +38,8 @@ README.md.
 
 - All copy and content records belong in `src/content.json`; do not duplicate it in templates.
 - Marko Run routes and pages live in `src/routes/`; reusable components live in `src/tags/`.
-  Browser behavior belongs in same-origin files under `public/js/` to satisfy the CSP.
+  Browser behavior is authored in `src/client/` as TypeScript and compiled into same-origin
+  files under `public/js/` to satisfy the CSP. Do not edit the generated JavaScript files.
 - Keep the current site's appearance intact. Reuse its assets and design tokens; do not redraw,
   recolour or crop the logo. Existing owner decisions are documented in the original design and
   are reflected in `public/css/site.css`.
@@ -48,8 +49,8 @@ README.md.
   `tools/prepare-vercel-output.mjs`. Do not add inline executable scripts or third-party assets.
 - CSS colours are defined as `light-dark()` semantic tokens in `public/css/site.css`. Reuse a
   token or add one; the day/night illustration is the only exception.
-- The short `public/js/theme-init.js` must remain synchronous and before the stylesheet so the
-  saved theme is applied before first paint. Keep `public/js/site.js` in agreement with its
+- The compiled `public/js/theme-init.js` must remain synchronous and before the stylesheet so
+  the saved theme is applied before first paint. Keep `src/client/site.ts` in agreement with the
   `window.dishariTheme` API.
 - Hero phrases must fit on one line at narrow viewports. Run the responsive audit after changing
   them.

@@ -1,0 +1,29 @@
+import content from "../../content.json" with { type: "json" };
+
+<section class="section page-intro" aria-labelledby="page-title">
+  <div class="container">
+    <page-heading
+      eyebrow=content.pages.getInvolved.eyebrow
+      title=content.pages.getInvolved.title
+      description=content.pages.getInvolved.description
+    />
+    <div class="application-options">
+      <section class="card application-card" aria-labelledby="employment-title">
+        <h2 id="employment-title" class="card__title">
+          ${content.pages.getInvolved.employmentTitle}
+        </h2>
+        <p>${content.pages.getInvolved.employmentDescription}</p>
+        <a class="btn btn--primary" href="mailto:" + content.site.hrEmail>
+          ${content.site.hrEmail}
+        </a>
+      </section>
+      <section class="card application-card" aria-labelledby="partnership-title">
+        <h2 id="partnership-title" class="card__title">
+          ${content.pages.getInvolved.partnershipTitle}
+        </h2>
+        <p>${content.pages.getInvolved.partnershipDescription}</p>
+        <a class="btn btn--outline" href="mailto:" + content.site.email>${content.site.email}</a>
+      </section>
+    </div>
+  </div>
+</section>

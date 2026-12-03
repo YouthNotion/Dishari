@@ -1,0 +1,29 @@
+import content from "../../content.json" with { type: "json" };
+
+<section class="section page-intro section--tint" aria-labelledby="page-title">
+  <div class="container">
+    <page-heading
+      eyebrow=content.pages.training.eyebrow
+      title=content.pages.training.title
+      description=content.pages.training.description
+    />
+    <div class="grid grid--3">
+      <for|program| of=content.trainings by="title">
+        <article class="card training">
+          <img
+            class="training__img"
+            src="/img/training/" + program.image
+            alt=program.imageAlt
+            loading="lazy"
+            width="600"
+            height="450"
+          >
+          <div class="training__body">
+            <h2 class="card__title">${program.title}</h2>
+            <p class="training__meta">${program.description}</p>
+          </div>
+        </article>
+      </for>
+    </div>
+  </div>
+</section>
