@@ -31,9 +31,7 @@ function lightToken(name) {
 }
 
 function cssToken(name) {
-  const match = css.match(
-    new RegExp(`^\\s*--${name}\\s*:\\s*(#[a-f\\d]{6})\\s*;`, "im"),
-  );
+  const match = css.match(new RegExp(`^\\s*--${name}\\s*:\\s*(#[a-f\\d]{6})\\s*;`, "im"));
 
   assert.ok(match, `Missing or invalid CSS color token: --${name}`);
   return match[1];
