@@ -7,7 +7,7 @@
 :root {
   color-scheme: light dark;
 
-  --brand: #078a35; /* logo green */
+  --brand: light-dark(#067a2f, #078a35);
   --brand-hover: #066c2d;
   --on-brand: #ffffff;
 
@@ -18,7 +18,7 @@
   --ink:          light-dark(#17231b, #e2ece5);
   --ink-muted:    light-dark(#4c5a50, #a2b4a8);
   --heading:      light-dark(#033d18, #f0f7f2);
-  --accent:       light-dark(#078a35, #4fc777);  /* green text/icons on the page background */
+  --accent: light-dark(#067a2f, #4fc777);  /* green text/icons on the page background */
   --accent-strong: light-dark(#066c2d, #74d897);
   --chip:         light-dark(#e3f3e8, rgb(79 199 119 / 0.14));
   --chip-ink:     light-dark(#066c2d, #7fdc9f);
