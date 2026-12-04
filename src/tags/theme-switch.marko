@@ -1,0 +1,28 @@
+<button
+  class="theme-switch"
+  type="button"
+  role="switch"
+  aria-checked="false"
+  aria-label="Dark theme"
+  data-theme-toggle
+  hidden
+>
+  <span class="theme-switch__sky theme-switch__sky--day" aria-hidden="true"/>
+  <span class="theme-switch__sky theme-switch__sky--night" aria-hidden="true"/>
+  <span class="theme-switch__stars" aria-hidden="true">
+    <for|_star| of=[1, 2, 3, 4, 5, 6, 7, 8, 9]><i/></for>
+  </span>
+  <svg class="theme-switch__clouds" viewBox="0 0 64 32" aria-hidden="true" focusable="false">
+    <path
+      class="theme-switch__cloud theme-switch__cloud--back"
+      d="M30 31c-1-5 3-9 8-8 1-5 7-7 11-4 3-2 8 0 8 4 4 0 7 3 7 8Z"
+    />
+    <path
+      class="theme-switch__cloud"
+      d="M3 31c-1-4 2-7 6-7 1-6 8-9 13-5 3-3 9-2 10 3 4-1 8 2 8 6 0 1 0 2-1 3Z"
+    />
+  </svg>
+  <span class="theme-switch__knob" aria-hidden="true">
+    <span class="theme-switch__sun"/><span class="theme-switch__moon"><i/><i/><i/></span>
+  </span>
+</button>

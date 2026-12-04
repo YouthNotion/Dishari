@@ -1,4 +1,4 @@
-export function phoneLinks(phone) {
+export function phoneLinks(phone: string) {
   const digits = phone.replace(/\D/g, "");
 
   return {

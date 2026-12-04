@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { dhakaYear } from "../src/lib/date.js";
+import { dhakaYear } from "../src/lib/date.ts";
 
 test("returns the current year in Bangladesh", () => {
   const date = new Date("2026-06-15T12:00:00.000Z");

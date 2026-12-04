@@ -1,0 +1,69 @@
+import content from "../../content.json" with { type: "json" };
+import { phoneLinks } from "../../lib/phone.ts";
+
+<const/phone=phoneLinks(content.site.phone)>
+
+<section class="section page-intro" aria-labelledby="page-title">
+  <div class="container contact">
+    <div class="contact__intro">
+      <p class="eyebrow">${content.pages.contact.eyebrow}</p>
+      <h1 id="page-title" class="section__title">${content.pages.contact.title}</h1>
+      <p class="lead">${content.site.contactIntro}</p>
+      <div class="contact__actions">
+        <a class="btn btn--primary" href="tel:" + phone.tel>
+          <icon name="phone" size=18/>
+          ${" "}Call us
+        </a>
+        <a
+          class="btn btn--whatsapp"
+          href="https://wa.me/" + phone.whatsapp
+          rel="noopener"
+          target="_blank"
+        >
+          <icon name="whatsapp" size=18/>
+          ${" "}WhatsApp<span class="visually-hidden">${" "}(opens in a new tab)</span>
+        </a>
+      </div>
+    </div>
+    <ul class="contact__list" role="list">
+      <li class="contact__item">
+        <span class="contact__icon">
+          <icon name="phone" size=20/>
+        </span>
+        <div>
+          <h2>${content.pages.contact.phoneTitle}</h2>
+          <a href="tel:" + phone.tel>${content.site.phone}</a>
+        </div>
+      </li>
+      <li class="contact__item">
+        <span class="contact__icon">
+          <icon name="mail" size=20/>
+        </span>
+        <div>
+          <h2>${content.pages.contact.emailTitle}</h2>
+          <a href="mailto:" + content.site.email>${content.site.email}</a>
+        </div>
+      </li>
+      <li class="contact__item">
+        <span class="contact__icon">
+          <icon name="facebook" size=20/>
+        </span>
+        <div>
+          <h2>${content.pages.contact.facebookTitle}</h2>
+          <a href=content.site.facebookUrl rel="noopener" target="_blank">
+            ${content.pages.contact.facebookLink}<span class="visually-hidden">${" "}(opens in a new tab)</span>
+          </a>
+        </div>
+      </li>
+      <li class="contact__item">
+        <span class="contact__icon">
+          <icon name="map-pin" size=20/>
+        </span>
+        <div>
+          <h2>${content.pages.contact.addressTitle}</h2>
+          <address>${content.site.address}</address>
+        </div>
+      </li>
+    </ul>
+  </div>
+</section>

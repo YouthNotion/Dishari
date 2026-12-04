@@ -1,8 +1,5 @@
 import content from "../content.json" with { type: "json" };
-import { dhakaYear } from "../lib/date.js";
-import { phoneLinks } from "../lib/phone.js";
-
-<const/phone=phoneLinks(content.site.phone)>
+import { dhakaYear } from "../lib/date.ts";
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="container hero__inner">
@@ -14,11 +11,11 @@ import { phoneLinks } from "../lib/phone.js";
       </h1>
       <p class="hero__lead">${content.site.heroLead}</p>
       <div class="hero__actions">
-        <a class="btn btn--primary" href="#projects">
-          Our projects${" "}
+        <a class="btn btn--primary" href="/projects">
+          ${content.pages.projects.navigationTitle}${" "}
           <icon name="arrow-right" size=18/>
         </a>
-        <a class="btn btn--outline" href="#contact">Get in touch</a>
+        <a class="btn btn--outline" href="/contact">${content.pages.contact.title}</a>
       </div>
     </div>
     <aside class="hero__impact" aria-label="Dishari at a glance">
@@ -44,163 +41,23 @@ import { phoneLinks } from "../lib/phone.js";
   }</html-script>
 </section>
 
-<section id="about" class="section" aria-labelledby="about-title">
-  <div class="container split">
-    <div class="split__text">
-      <p class="eyebrow">About us</p>
-      <h2 id="about-title" class="section__title">Who we are</h2>
-      <p class="lead">${content.site.mission}</p>
-    </div>
-    <figure class="split__media">
-      <img
-        src="/img/about.jpg"
-        alt="Women and children gathered at a " + content.site.name + " community session"
-        width="1200"
-        height="900"
-        loading="lazy"
-      >
-    </figure>
-  </div>
-</section>
-
-<section id="services" class="section section--tint" aria-labelledby="services-title">
+<section class="section section--tint" aria-labelledby="explore-title">
   <div class="container">
     <header class="section__header">
-      <p class="eyebrow">What we do</p>
-      <h2 id="services-title" class="section__title">Our services</h2>
+      <p class="eyebrow">${content.pages.home.exploreEyebrow}</p>
+      <h2 id="explore-title" class="section__title">${content.pages.home.exploreTitle}</h2>
     </header>
     <div class="grid grid--3">
-      <for|area| of=content.serviceAreas by="title">
-        <article class="card service">
-          <div class="service__icon">
-            <icon name=area.icon size=28/>
-          </div>
-          <h3 class="card__title">${area.title}</h3>
-          <ul class="service__list" role="list">
-            <for|item| of=area.items>
-              <li>${item}</li>
-            </for>
-          </ul>
-        </article>
-      </for>
-    </div>
-  </div>
-</section>
-
-<section id="projects" class="section" aria-labelledby="projects-title">
-  <div class="container">
-    <header class="section__header">
-      <p class="eyebrow">Our projects</p>
-      <h2 id="projects-title" class="section__title">Shelter, care and a future</h2>
-    </header>
-    <div class="grid grid--3">
-      <for|project, index| of=content.projects by="name">
-        <article class="card project">
-          <span class="project__number" aria-hidden="true">${index + 1}</span>
-          <h3 class="card__title">${project.name}</h3>
-          <p class="project__who">${project.beneficiaries}</p>
-          <ul class="checklist" role="list">
-            <for|provision| of=project.provisions>
-              <li>
-                <icon name="check" size=18/>
-                ${provision}
-              </li>
-            </for>
-          </ul>
-        </article>
-      </for>
-    </div>
-  </div>
-</section>
-
-<section id="training" class="section section--tint" aria-labelledby="training-title">
-  <div class="container">
-    <header class="section__header">
-      <p class="eyebrow">Skills for independence</p>
-      <h2 id="training-title" class="section__title">Our training programmes</h2>
-    </header>
-    <div class="grid grid--3">
-      <for|program| of=content.trainings by="title">
-        <article class="card training">
-          <img
-            class="training__img"
-            src="/img/training/" + program.image
-            alt=program.imageAlt
-            loading="lazy"
-            width="600"
-            height="450"
-          >
-          <div class="training__body">
-            <h3 class="card__title">${program.title}</h3>
-            <p class="training__meta">${program.description}</p>
-          </div>
-        </article>
-      </for>
-    </div>
-  </div>
-</section>
-
-<section id="contact" class="section" aria-labelledby="contact-title">
-  <div class="container contact">
-    <div class="contact__intro">
-      <p class="eyebrow">Contact</p>
-      <h2 id="contact-title" class="section__title">Get in touch</h2>
-      <p class="lead">${content.site.contactIntro}</p>
-      <div class="contact__actions">
-        <a class="btn btn--primary" href="tel:" + phone.tel>
-          <icon name="phone" size=18/>
-          ${" "}Call us
-        </a>
-        <a
-          class="btn btn--whatsapp"
-          href="https://wa.me/" + phone.whatsapp
-          rel="noopener"
-          target="_blank"
-        >
-          <icon name="whatsapp" size=18/>
-          ${" "}WhatsApp<span class="visually-hidden">${" "}(opens in a new tab)</span>
-        </a>
-      </div>
-    </div>
-    <ul class="contact__list" role="list">
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="phone" size=20/>
-        </span>
-        <div>
-          <h3>Phone &amp; WhatsApp</h3>
-          <a href="tel:" + phone.tel>${content.site.phone}</a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="mail" size=20/>
-        </span>
-        <div>
-          <h3>Email</h3>
-          <a href="mailto:" + content.site.email>${content.site.email}</a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="facebook" size=20/>
-        </span>
-        <div>
-          <h3>Facebook</h3>
-          <a href=content.site.facebookUrl rel="noopener" target="_blank">
-            Follow us on Facebook<span class="visually-hidden">${" "}(opens in a new tab)</span>
+      <for|page| of=content.pages.home.links by="href">
+        <article class="card page-link-card">
+          <h3 class="card__title"><a href=page.href>${page.title}</a></h3>
+          <p>${page.description}</p>
+          <a class="link-arrow" href=page.href>
+            ${page.title}
+            <icon name="arrow-right" size=18/>
           </a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="map-pin" size=20/>
-        </span>
-        <div>
-          <h3>Address</h3>
-          <address>${content.site.address}</address>
-        </div>
-      </li>
-    </ul>
+        </article>
+      </for>
+    </div>
   </div>
 </section>

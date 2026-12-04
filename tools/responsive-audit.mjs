@@ -171,7 +171,9 @@ async function main() {
     const open = getComputedStyle(nav).display !== "none" && toggle.getAttribute("aria-expanded") === "true";
     const links = [...nav.querySelectorAll("a")].map((a) => Math.round(a.getBoundingClientRect().height));
     const navRect = nav.getBoundingClientRect();
-    nav.querySelector("a").click();
+    const firstLink = nav.querySelector("a");
+    firstLink.addEventListener("click", (event) => event.preventDefault(), { once: true });
+    firstLink.click();
     await new Promise((r) => setTimeout(r, 50));
     const closedAfterClick = toggle.getAttribute("aria-expanded") === "false";
     return { applicable: true, open, linkHeights: links, navInViewport: navRect.right <= innerWidth + 1, closedAfterClick };

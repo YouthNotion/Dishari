@@ -2,6 +2,7 @@
 node_modules/
 dist/
 .vercel/
+.marko-run/
 *.log
 
 # Environment and credentials

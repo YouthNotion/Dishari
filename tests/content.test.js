@@ -3,11 +3,17 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 import content from "../src/content.json" with { type: "json" };
-import { getPageMetadata } from "../src/page-metadata.js";
-import homeMetadata from "../src/routes/+meta.js";
-import { setErrorPageMetadata } from "../src/routes/+middleware.js";
-import { phoneLinks } from "../src/lib/phone.js";
-import { hasIcon } from "../src/lib/icons.js";
+import { getPageMetadata } from "../src/page-metadata.ts";
+import homeMetadata from "../src/routes/+meta.ts";
+import { setErrorPageMetadata } from "../src/routes/+middleware.ts";
+import { phoneLinks } from "../src/lib/phone.ts";
+import { hasIcon } from "../src/lib/icons.ts";
+import aboutMetadata from "../src/routes/about/+meta.ts";
+import contactMetadata from "../src/routes/contact/+meta.ts";
+import projectsMetadata from "../src/routes/projects/+meta.ts";
+import servicesMetadata from "../src/routes/services/+meta.ts";
+import trainingMetadata from "../src/routes/training/+meta.ts";
+import getInvolvedMetadata from "../src/routes/get-involved/+meta.ts";
 
 const { projects, serviceAreas, site, trainings } = content;
 
@@ -18,6 +24,7 @@ test("organisation identity and contact details are present", () => {
   assert.equal(site.establishedYear, 2001);
   assert.equal("phoneE164" in site, false);
   assert.equal(site.email, "info@dishari.orgs.bd");
+  assert.equal(site.hrEmail, "hr@dishari.orgs.bd");
   assert.ok(site.summary.length >= 100 && site.summary.length <= 160);
 });
 
@@ -61,6 +68,7 @@ test("social preview is an opaque-sized PNG under 300 KB", () => {
 test("error page metadata does not claim the homepage", async () => {
   const notFound = getPageMetadata("", {});
   assert.equal(notFound.title, "Page not found · Dishari");
+  assert.equal(notFound.description, site.summary);
   assert.equal(notFound.canonicalUrl, undefined);
   assert.equal(notFound.ogUrl, undefined);
 
@@ -79,6 +87,32 @@ test("error page metadata does not claim the homepage", async () => {
   assert.equal(homepage.title, "Dishari · Dream of New Earth");
   assert.equal(homepage.canonicalUrl, "https://dishari.orgs.bd/");
   assert.equal(homepage.ogUrl, "https://dishari.orgs.bd/");
+});
+
+test("each content page has its own canonical URL and description", () => {
+  const pages = [
+    ["/about", aboutMetadata],
+    ["/services", servicesMetadata],
+    ["/projects", projectsMetadata],
+    ["/training", trainingMetadata],
+    ["/contact", contactMetadata],
+    ["/get-involved", getInvolvedMetadata],
+  ];
+
+  for (const [route, metadata] of pages) {
+    const page = getPageMetadata(route, metadata);
+    assert.equal(page.canonicalUrl, `https://dishari.orgs.bd${route}`);
+    assert.equal(page.ogUrl, page.canonicalUrl);
+    assert.ok(page.description);
+    assert.notEqual(page.title, "Dishari · Dream of New Earth");
+  }
+});
+
+test("home page links to every standalone content route", () => {
+  assert.deepEqual(
+    content.pages.home.links.map((page) => page.href),
+    ["/about", "/services", "/projects", "/training", "/contact", "/get-involved"],
+  );
 });
 
 test("phone links are derived from the displayed number", () => {

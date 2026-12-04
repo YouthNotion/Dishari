@@ -1,0 +1,28 @@
+import content from "../../content.json" with { type: "json" };
+
+<section class="section page-intro" aria-labelledby="page-title">
+  <div class="container">
+    <page-heading
+      eyebrow=content.pages.projects.eyebrow
+      title=content.pages.projects.title
+      description=content.pages.projects.description
+    />
+    <div class="grid grid--3">
+      <for|project, index| of=content.projects by="name">
+        <article class="card project">
+          <span class="project__number" aria-hidden="true">${index + 1}</span>
+          <h2 class="card__title">${project.name}</h2>
+          <p class="project__who">${project.beneficiaries}</p>
+          <ul class="checklist" role="list">
+            <for|provision| of=project.provisions>
+              <li>
+                <icon name="check" size=18/>
+                ${provision}
+              </li>
+            </for>
+          </ul>
+        </article>
+      </for>
+    </div>
+  </div>
+</section>

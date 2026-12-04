@@ -1,3 +1,13 @@
+import type { PageMetadata } from "../page-metadata.ts";
+
+export interface ErrorMiddlewareContext {
+  method: string;
+  request: Request;
+  url: URL;
+  meta: PageMetadata;
+  render: <T>(template: Marko.Template<T>, input: T, init?: ResponseInit) => Response;
+}
+
 const fallbackHtml = `<!doctype html>
 <html lang="en">
   <head>
@@ -20,7 +30,7 @@ const fallbackHtml = `<!doctype html>
   </body>
 </html>`;
 
-function acceptsHtml(accept) {
+function acceptsHtml(accept: string) {
   let bestSpecificity = -1;
   let bestQuality = 0;
 
@@ -45,7 +55,7 @@ function acceptsHtml(accept) {
   return bestQuality > 0;
 }
 
-function errorResponse(context, error) {
+function errorResponse(context: ErrorMiddlewareContext, error: unknown) {
   console.error(`Failed to render ${context.method} ${context.url.pathname}`, error);
 
   const htmlAccepted = acceptsHtml(context.request.headers.get("accept") ?? "");
@@ -60,13 +70,16 @@ function errorResponse(context, error) {
   });
 }
 
-async function preserveStreaming(response, context) {
+async function preserveStreaming(
+  response: Response,
+  context: ErrorMiddlewareContext,
+): Promise<Response> {
   if (!response.body || context.method === "HEAD") {
     return response;
   }
 
   const reader = response.body.getReader();
-  let firstChunk;
+  let firstChunk: Uint8Array | undefined;
 
   try {
     const first = await reader.read();
@@ -87,7 +100,7 @@ async function preserveStreaming(response, context) {
 
   const body = new ReadableStream({
     async pull(controller) {
-      if (firstChunk) {
+      if (firstChunk !== undefined) {
         controller.enqueue(firstChunk);
         firstChunk = undefined;
         return;
@@ -122,10 +135,13 @@ async function preserveStreaming(response, context) {
   });
 }
 
-export async function setErrorPageMetadata(context, next) {
+export async function setErrorPageMetadata(
+  context: ErrorMiddlewareContext,
+  next: () => Response | Promise<Response>,
+): Promise<Response> {
   const render = context.render;
 
-  context.render = (template, input, init) => {
+  context.render = <T>(template: Marko.Template<T>, input: T, init?: ResponseInit): Response => {
     if (init?.status === 500) {
       context.meta = { errorStatus: 500 };
     }

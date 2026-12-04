@@ -18,6 +18,6 @@ export const iconNames = Object.freeze([
   "moon",
 ]);
 
-export function hasIcon(name) {
+export function hasIcon(name: string) {
   return iconNames.includes(name);
 }
