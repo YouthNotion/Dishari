@@ -50,7 +50,7 @@ checks the content data and required image assets.
 
 `npm run test:e2e` runs the [Playwright](https://playwright.dev/) tests in `tests/e2e/` against
 the **production build**, served locally with the same security headers Vercel sends
-(`tools/serve-vercel-output.mjs`). Run `npm run build` first. They check:
+(`scripts/serve-vercel-output.mjs`). Run `npm run build` first. They check:
 
 - **Security** (`security.spec.ts`): headers, and zero Content-Security-Policy violations on
   every page, with a positive control proving that violations are detected.
@@ -169,7 +169,10 @@ tests/
   *.test.js              unit tests (content, contrast, dates, health check)
   e2e/                   Playwright browser tests and committed visual snapshots
 playwright.config.ts     Playwright setup: serves the production build for the browser tests
-tools/                   Vercel headers setup, production test server, link-preview generator
+scripts/                 build and maintenance scripts:
+  prepare-vercel-output.mjs  adds the security headers to the Vercel build output
+  serve-vercel-output.mjs    serves the production build locally (used by Playwright)
+  make-social-image.mjs      regenerates public/img/social-preview.png
 .github/workflows/       Node/Marko CI
 ```
 

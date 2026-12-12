@@ -49,7 +49,7 @@ must be intended, and its snapshots updated in the same pull request.
 - Keep semantic HTML, alt text, visible focus, keyboard access, reduced-motion support and a
   useful no-JavaScript layout.
 - Use the same-origin CSP and security headers configured in
-  `tools/prepare-vercel-output.mjs`. Do not add inline executable scripts or third-party assets.
+  `scripts/prepare-vercel-output.mjs`. Do not add inline executable scripts or third-party assets.
 - Shared styles and design tokens live in `public/css/global.css`, linked first in `<head>`.
   A component's or page's own styles live in a `<style>` block in its `.marko` file; Marko Run
   bundles them into same-origin CSS files linked after `global.css`. When a component rule
