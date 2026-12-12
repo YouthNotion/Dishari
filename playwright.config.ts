@@ -6,7 +6,8 @@ import { defineConfig, devices } from "@playwright/test";
 // container, so fonts and rendering match CI (see README.md → "Browser tests").
 
 // A dedicated variable: the generic PORT is often already set (e.g. to the dev server's 3000).
-const port = Number(process.env.E2E_PORT ?? 4173);
+// `||` also covers an empty or non-numeric value, which would otherwise become 0 or NaN.
+const port = Number(process.env.E2E_PORT) || 4173;
 
 export default defineConfig({
   testDir: "tests/e2e",

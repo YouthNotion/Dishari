@@ -55,9 +55,10 @@ the **production build**, served locally with the same security headers Vercel s
 - **Security** (`security.spec.ts`): headers, and zero Content-Security-Policy violations on
   every page, with a positive control proving that violations are detected.
 - **Theme** (`theme.spec.ts`): the day/night switch, saved choices and following the OS setting.
-- **Responsive layout** (`responsive.spec.ts`): every page at 10 widths from 320 to 1440px — no
-  sideways scrolling, tap targets of at least 24×24px, readable text, hero phrases on one line and
-  a working mobile menu.
+- **Responsive layout** (`responsive.spec.ts`): every page at 13 widths from 320 to 1440px — no
+  sideways scrolling, tap targets of at least 24×24px, readable text, hero phrases on one line,
+  nav links that never wrap (also with 20% wider text, to allow for wider system fonts), a footer
+  at the bottom of short pages and a working mobile menu.
 - **Visual regression** (`visual.spec.ts`): full-page screenshots of every page at 390 and
   1280px in both themes, compared pixel-for-pixel with the images in
   `tests/e2e/__screenshots__/`.
