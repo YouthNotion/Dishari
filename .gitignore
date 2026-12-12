@@ -26,3 +26,7 @@ venv/
 # Playwright output (snapshots under tests/e2e/__screenshots__ ARE committed)
 /playwright-report/
 /test-results/
+
+# Browser JavaScript compiled from src/client/ by `npm run build:client`
+# (runs automatically before dev, test and build, including on Vercel)
+/public/js/
