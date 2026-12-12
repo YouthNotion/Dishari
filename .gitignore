@@ -9,19 +9,11 @@ dist/
 .env
 .env.*
 !.env.example
-/db.sqlite3
-/db.sqlite3-journal
 
 # Editors / OS
 .vscode/
 .idea/
 .DS_Store
-
-# Optional Python image-generation utility
-__pycache__/
-*.py[cod]
-.venv/
-venv/
 
 # Playwright output (snapshots under tests/e2e/__screenshots__ ARE committed)
 /playwright-report/
