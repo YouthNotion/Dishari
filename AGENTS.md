@@ -20,8 +20,10 @@ npm test
 
 `npm run dev` starts Marko Run with Vite hot reload at `http://localhost:3000`. `npm run check`
 creates the production Vercel Build Output API directory. `npm test` checks site content and
-assets. For page or CSS changes, also run the responsive audit and theme test described in
-README.md.
+assets. For page, style or script changes, also run the Playwright browser tests inside the
+official Playwright container, as described in README.md → "Browser tests". They test the
+production build with its real security headers, and include visual snapshots: a visual change
+must be intended, and its snapshots updated in the same pull request.
 
 ## Git workflow
 
@@ -52,7 +54,7 @@ README.md.
 - The compiled `public/js/theme-init.js` must remain synchronous and before the stylesheet so
   the saved theme is applied before first paint. Keep `src/client/site.ts` in agreement with the
   `window.dishariTheme` API.
-- Hero phrases must fit on one line at narrow viewports. Run the responsive audit after changing
+- Hero phrases must fit on one line at narrow viewports. Run the browser tests after changing
   them.
 - The Vercel adapter writes `.vercel/output`; do not check build output or `node_modules` in.
 - Do not add a database, admin, authentication or sessions unless the owner asks.

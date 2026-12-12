@@ -42,16 +42,40 @@ npm run check
 npm test
 ```
 
-`npm run format` formats TypeScript, JavaScript tests/tools, Marko, docs and CI configuration.
+`npm run format` formats TypeScript, JavaScript, Marko, docs and CI configuration.
 `npm run check` checks formatting, type-checks and builds the production Vercel output. `npm test`
-checks the content data and required image assets. CI also serves the production output with its configured security headers and runs the
-theme and responsive browser checks in headless Chrome. For local visual or CSS checks, run them
-against a dev server (Node 22+, no additional npm packages):
+checks the content data and required image assets.
+
+### Browser tests (Playwright)
+
+`npm run test:e2e` runs the [Playwright](https://playwright.dev/) tests in `tests/e2e/` against
+the **production build**, served locally with the same security headers Vercel sends
+(`tools/serve-vercel-output.mjs`). Run `npm run build` first. They check:
+
+- **Security** (`security.spec.ts`): headers, and zero Content-Security-Policy violations on
+  every page, with a positive control proving that violations are detected.
+- **Theme** (`theme.spec.ts`): the day/night switch, saved choices and following the OS setting.
+- **Responsive layout** (`responsive.spec.ts`): every page at 10 widths from 320 to 1440px — no
+  sideways scrolling, tap targets of at least 24×24px, readable text, hero phrases on one line and
+  a working mobile menu.
+- **Visual regression** (`visual.spec.ts`): full-page screenshots of every page at 390 and
+  1280px in both themes, compared pixel-for-pixel with the images in
+  `tests/e2e/__screenshots__/`.
+
+Screenshots depend on fonts and the browser build, so run the browser tests inside the official
+Playwright container. Its version must match `@playwright/test` in `package.json`; CI uses the
+same image. With Podman (or replace `podman` with `docker`):
 
 ```bash
-node tools/responsive-audit.mjs /path/to/chrome http://127.0.0.1:3000/ /tmp/dishari-shots
-node tools/theme-test.mjs /path/to/chrome http://127.0.0.1:3000/
+npm run build
+podman run --rm --ipc=host -v "$PWD":/work:z -w /work \
+  mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test
 ```
+
+After an **intended** visual change, add `--update-snapshots` to that command, then review the
+changed images in the pull request. Never update snapshots to hide an unexplained difference.
+When upgrading `@playwright/test`, update the image tag here and in `.github/workflows/ci.yml`,
+then regenerate the snapshots.
 
 ## Contributing
 
@@ -140,7 +164,11 @@ public/
   img/                   logo, photographs, icons and link preview
   js/                    generated same-origin JavaScript output
   favicon.ico, robots.txt
-tools/                   image generator, browser audits and Vercel headers setup
+tests/
+  *.test.js              unit tests (content, contrast, dates, health check)
+  e2e/                   Playwright browser tests and committed visual snapshots
+playwright.config.ts     Playwright setup: serves the production build for the browser tests
+tools/                   Vercel headers setup, production test server, link-preview generator
 .github/workflows/       Node/Marko CI
 ```
 
