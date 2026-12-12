@@ -123,8 +123,10 @@ changed and why. Do not merge your own pull request.
 Colours in `global.css` are semantic `light-dark()` tokens. Use or add tokens rather than
 hard-coding component colours. Keep the day/night switch's illustrative colours as its existing
 exception. The logo is the original full mark and wordmark; do not recolour, crop or redraw it.
-Browser scripts are authored in `src/client/` and compiled into `public/js/` by the build (the
-output is not committed; `npm run dev`, `npm test` and `npm run build` generate it). The theme bootstrap output must remain synchronous before the stylesheet.
+Browser scripts are authored in `src/client/` and compiled into `public/js/` by
+`npm run build:client`, which first clears the folder so renamed or deleted scripts leave nothing
+stale behind. The output is not committed: `npm run dev`, `test`, `build`, `preview` and
+`typecheck` all compile it first. The theme bootstrap output must remain synchronous before the stylesheet.
 
 ## Vercel deployment
 
