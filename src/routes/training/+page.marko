@@ -9,20 +9,12 @@ import content from "../../content.json" with { type: "json" };
     />
     <div class="grid grid--3">
       <for|program| of=content.trainings by="title">
-        <article class="card training">
-          <img
-            class="training__img"
-            src="/img/training/" + program.image
-            alt=program.imageAlt
-            loading="lazy"
-            width="600"
-            height="450"
-          >
-          <div class="training__body">
-            <h2 class="card__title">${program.title}</h2>
-            <p class="training__meta">${program.description}</p>
-          </div>
-        </article>
+        <training-card
+          title=program.title
+          image=program.image
+          imageAlt=program.imageAlt
+          description=program.description
+        />
       </for>
     </div>
   </div>

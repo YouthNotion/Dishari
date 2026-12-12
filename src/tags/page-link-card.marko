@@ -1,0 +1,37 @@
+export interface Input {
+  href: string;
+  title: string;
+  description: string;
+}
+
+<article class="card page-link-card">
+  <h3 class="card__title"><a href=input.href>${input.title}</a></h3>
+  <p>${input.description}</p>
+  <a class="link-arrow" href=input.href>
+    ${input.title}
+    <icon name="arrow-right" size=18/>
+  </a>
+</article>
+
+<style>
+  .page-link-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+  }
+  .page-link-card p {
+    flex: 1;
+    color: var(--ink-muted);
+  }
+  .page-link-card .card__title a {
+    color: var(--heading);
+    text-decoration: none;
+  }
+  .link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

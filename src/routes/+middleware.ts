@@ -14,7 +14,7 @@ const fallbackHtml = `<!doctype html>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Server error</title>
-    <link rel="stylesheet" href="/css/site.css">
+    <link rel="stylesheet" href="/css/global.css">
   </head>
   <body>
     <main id="main">

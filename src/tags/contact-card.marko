@@ -1,0 +1,73 @@
+export interface Input {
+  icon: string;
+  title: string;
+  /** The value: a link (the whole card becomes tappable) or an address. */
+  content: Marko.Body;
+}
+
+<li class="contact__item">
+  <span class="contact__icon">
+    <icon name=input.icon size=20/>
+  </span>
+  <div>
+    <h2>${input.title}</h2>
+    <${input.content}/>
+  </div>
+</li>
+
+<style>
+  .contact__item {
+    position: relative;
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    transition:
+      border-color 0.2s,
+      background-color 0.2s;
+    padding: 18px 20px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+  }
+  .contact__item h2 {
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+    margin: 0 0 2px;
+  }
+  .contact__item a,
+  .contact__item address {
+    font-weight: 600;
+    color: var(--ink);
+    overflow-wrap: anywhere;
+  }
+  .contact__item address {
+    font-weight: 500;
+  }
+  .contact__item a:hover {
+    color: var(--accent-strong);
+  }
+  /* The whole card is the tap target ("stretched link"), not just the 23px-tall text. */
+  .contact__item a::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+  }
+  .contact__item:has(a):hover {
+    border-color: var(--accent);
+    background: var(--chip);
+  }
+  .contact__icon {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--chip);
+    color: var(--chip-ink);
+  }
+</style>

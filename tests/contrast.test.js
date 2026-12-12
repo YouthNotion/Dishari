@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { test } from "node:test";
 
 const root = fileURLToPath(new URL("..", import.meta.url));
-const css = readFileSync(`${root}/public/css/site.css`, "utf8");
+const css = readFileSync(`${root}/public/css/global.css`, "utf8");
 
 function luminance(hex) {
   const channels = hex.match(/[a-f\d]{2}/gi).map((value) => {

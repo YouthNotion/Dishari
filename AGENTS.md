@@ -45,12 +45,17 @@ must be intended, and its snapshots updated in the same pull request.
   committed; never edit or commit it.
 - Keep the current site's appearance intact. Reuse its assets and design tokens; do not redraw,
   recolour or crop the logo. Existing owner decisions are documented in the original design and
-  are reflected in `public/css/site.css`.
+  are reflected in `public/css/global.css` and the components' `<style>` blocks.
 - Keep semantic HTML, alt text, visible focus, keyboard access, reduced-motion support and a
   useful no-JavaScript layout.
 - Use the same-origin CSP and security headers configured in
   `tools/prepare-vercel-output.mjs`. Do not add inline executable scripts or third-party assets.
-- CSS colours are defined as `light-dark()` semantic tokens in `public/css/site.css`. Reuse a
+- Shared styles and design tokens live in `public/css/global.css`, linked first in `<head>`.
+  A component's or page's own styles live in a `<style>` block in its `.marko` file; Marko Run
+  bundles them into same-origin CSS files linked after `global.css`. When a component rule
+  overrides a shared rule on the same element, make it more specific (e.g. `.card.training`) so
+  it never depends on file order.
+- CSS colours are defined as `light-dark()` semantic tokens in `public/css/global.css`. Reuse a
   token or add one; the day/night illustration is the only exception.
 - The compiled `public/js/theme-init.js` must remain synchronous and before the stylesheet so
   the saved theme is applied before first paint. Keep `src/client/site.ts` in agreement with the

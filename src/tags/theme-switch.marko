@@ -26,3 +26,256 @@
     <span class="theme-switch__sun"/><span class="theme-switch__moon"><i/><i/><i/></span>
   </span>
 </button>
+
+<style>
+  /* ---------- Day/night theme switch ----------
+   Light: sun knob on the right of a blue sky with clouds.
+   Dark:  knob springs left and becomes a cratered moon; stars drop into a night sky. */
+  .theme-switch {
+    --h: var(--control-h);
+    --w: calc(var(--h) * 2);
+    --pad: 4px;
+    --knob: calc(var(--h) - 2 * var(--pad));
+    --spring: cubic-bezier(0.5, 1.6, 0.4, 0.85);
+    position: relative;
+    isolation: isolate;
+    flex: none;
+    overflow: hidden;
+    width: var(--w);
+    height: var(--h);
+    padding: 0;
+    border: 0;
+    border-radius: 999px;
+    background: #12a8f0;
+    cursor: pointer;
+    box-shadow: inset 0 2px 5px rgb(0 0 0 / 0.28);
+  }
+  .theme-switch:hover {
+    box-shadow:
+      inset 0 2px 5px rgb(0 0 0 / 0.28),
+      0 0 0 3px rgb(7 138 53 / 0.3);
+  }
+
+  .theme-switch__sky {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    transition: opacity 0.5s;
+  }
+  .theme-switch__sky--day {
+    background: linear-gradient(#2ad2ff, #0b9cf0);
+  }
+  .theme-switch__sky--night {
+    background: linear-gradient(#1b4fe0, #0a1240 45%, #02030a);
+    opacity: 0;
+  }
+
+  .theme-switch__stars {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    transform: translateY(-100%);
+    transition:
+      transform 0.55s var(--spring),
+      opacity 0.3s ease;
+  }
+  .theme-switch__stars i {
+    position: absolute;
+    width: 2px;
+    height: 2px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 3px #fff;
+    animation: theme-switch-twinkle 2.4s ease-in-out infinite;
+  }
+  /* Star field: position, size and twinkle offset for each of the 9 stars. */
+  .theme-switch__stars i:nth-child(1) {
+    left: 44%;
+    top: 26%;
+    width: 3px;
+    height: 3px;
+  }
+  .theme-switch__stars i:nth-child(2) {
+    left: 56%;
+    top: 58%;
+    animation-delay: 0.6s;
+  }
+  .theme-switch__stars i:nth-child(3) {
+    left: 66%;
+    top: 22%;
+    animation-delay: 1.2s;
+  }
+  .theme-switch__stars i:nth-child(4) {
+    left: 72%;
+    top: 46%;
+    width: 3px;
+    height: 3px;
+    animation-delay: 0.3s;
+  }
+  .theme-switch__stars i:nth-child(5) {
+    left: 82%;
+    top: 30%;
+    animation-delay: 0.9s;
+  }
+  .theme-switch__stars i:nth-child(6) {
+    left: 86%;
+    top: 64%;
+    animation-delay: 1.5s;
+  }
+  .theme-switch__stars i:nth-child(7) {
+    left: 60%;
+    top: 76%;
+    animation-delay: 0.4s;
+  }
+  .theme-switch__stars i:nth-child(8) {
+    left: 50%;
+    top: 42%;
+    width: 1.5px;
+    height: 1.5px;
+    animation-delay: 1.1s;
+  }
+  .theme-switch__stars i:nth-child(9) {
+    left: 77%;
+    top: 72%;
+    width: 1.5px;
+    height: 1.5px;
+    animation-delay: 0.7s;
+  }
+  @keyframes theme-switch-twinkle {
+    0%,
+    100% {
+      opacity: 1;
+      transform: scale(1);
+    }
+    50% {
+      opacity: 0.35;
+      transform: scale(0.6);
+    }
+  }
+
+  .theme-switch__clouds {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    transition:
+      transform 0.55s var(--spring),
+      opacity 0.3s ease;
+  }
+  .theme-switch__cloud {
+    fill: #fff;
+  }
+  .theme-switch__cloud--back {
+    opacity: 0.55;
+  }
+
+  .theme-switch__knob {
+    position: absolute;
+    top: var(--pad);
+    left: var(--pad);
+    width: var(--knob);
+    height: var(--knob);
+    border-radius: 999px;
+    transform: translateX(calc(var(--w) - var(--knob) - 2 * var(--pad)));
+    /* Sun halo */
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.22),
+      0 0 0 9px rgb(255 255 255 / 0.13),
+      0 0 0 15px rgb(255 255 255 / 0.07);
+    transition:
+      transform 0.6s var(--spring),
+      width 0.2s ease;
+  }
+  /* Press: the knob stretches a little, like a real switch. */
+  .theme-switch:active .theme-switch__knob {
+    width: calc(var(--knob) + 6px);
+    transform: translateX(calc(var(--w) - var(--knob) - 6px - 2 * var(--pad)));
+  }
+
+  .theme-switch__sun,
+  .theme-switch__moon {
+    position: absolute;
+    inset: 0;
+    border-radius: 999px;
+  }
+  .theme-switch__sun {
+    background: radial-gradient(circle at 35% 30%, #ffc24a, #ff8a00 70%);
+    box-shadow:
+      inset -2px -3px 4px rgb(180 70 0 / 0.35),
+      0 1px 3px rgb(0 0 0 / 0.25);
+  }
+  .theme-switch__moon {
+    opacity: 0;
+    transform: translateX(60%) rotate(90deg);
+    background: radial-gradient(circle at 35% 30%, #e6e6e6, #b9b9b9 75%);
+    box-shadow:
+      inset -2px -3px 4px rgb(0 0 0 / 0.25),
+      0 1px 3px rgb(0 0 0 / 0.4);
+    transition:
+      opacity 0.35s ease,
+      transform 0.6s var(--spring);
+  }
+  .theme-switch__moon i {
+    position: absolute;
+    border-radius: 50%;
+    background: #8f8f8f;
+    box-shadow: inset 1px 1px 1px rgb(0 0 0 / 0.25);
+  }
+  .theme-switch__moon i:nth-child(1) {
+    width: 38%;
+    height: 38%;
+    top: 22%;
+    left: 46%;
+  }
+  .theme-switch__moon i:nth-child(2) {
+    width: 20%;
+    height: 20%;
+    top: 26%;
+    left: 18%;
+  }
+  .theme-switch__moon i:nth-child(3) {
+    width: 13%;
+    height: 13%;
+    top: 68%;
+    left: 34%;
+  }
+
+  /* Dark state */
+  :root[data-theme="dark"] .theme-switch__sky--night {
+    opacity: 1;
+  }
+  :root[data-theme="dark"] .theme-switch__stars {
+    opacity: 1;
+    transform: none;
+  }
+  :root[data-theme="dark"] .theme-switch__clouds {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+  :root[data-theme="dark"] .theme-switch__knob {
+    transform: none;
+    box-shadow:
+      0 0 0 4px rgb(255 255 255 / 0.06),
+      0 0 0 9px rgb(255 255 255 / 0.03);
+  }
+  :root[data-theme="dark"] .theme-switch:active .theme-switch__knob {
+    transform: none;
+  }
+  :root[data-theme="dark"] .theme-switch__moon {
+    opacity: 1;
+    transform: none;
+  }
+
+  /* No animation on first paint, only on real toggles (src/client/site.ts adds .is-ready). */
+  .theme-switch:not(.is-ready),
+  .theme-switch:not(.is-ready) * {
+    transition: none !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .theme-switch,
+    .theme-switch * {
+      transition-duration: 0.01ms !important;
+      animation: none !important;
+    }
+  }
+</style>
