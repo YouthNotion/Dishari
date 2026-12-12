@@ -21,7 +21,7 @@ import { phoneLinks } from "../../lib/phone.ts";
           target="_blank"
         >
           <icon name="whatsapp" size=18/>
-          ${" "}WhatsApp<span class="visually-hidden">${" "}(opens in a new tab)</span>
+          ${" "}WhatsApp<span class="visually-hidden">${" "}${content.site.newTabNote}</span>
         </a>
       </div>
     </div>
@@ -34,7 +34,7 @@ import { phoneLinks } from "../../lib/phone.ts";
       </contact-card>
       <contact-card icon="facebook" title=content.pages.contact.facebookTitle>
         <a href=content.site.facebookUrl rel="noopener" target="_blank">
-          ${content.pages.contact.facebookLink}<span class="visually-hidden">${" "}(opens in a new tab)</span>
+          ${content.pages.contact.facebookLink}<span class="visually-hidden">${" "}${content.site.newTabNote}</span>
         </a>
       </contact-card>
       <contact-card icon="map-pin" title=content.pages.contact.addressTitle>
