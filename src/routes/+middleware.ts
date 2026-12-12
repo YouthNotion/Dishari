@@ -1,3 +1,4 @@
+import content from "../content.json" with { type: "json" };
 import type { PageMetadata } from "../page-metadata.ts";
 
 export interface ErrorMiddlewareContext {
@@ -8,22 +9,32 @@ export interface ErrorMiddlewareContext {
   render: <T>(template: Marko.Template<T>, input: T, init?: ResponseInit) => Response;
 }
 
+const escapeHtml = (text: string) =>
+  text
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+
+// Plain-HTML 500 page for when rendering itself fails. It mirrors +500.marko and reads the same
+// copy from content.json; it links only global.css, which therefore holds the error-page styles.
+const serverError = content.errors.serverError;
 const fallbackHtml = `<!doctype html>
 <html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Server error</title>
+    <title>${escapeHtml(serverError.documentTitle)}</title>
     <link rel="stylesheet" href="/css/global.css">
   </head>
   <body>
     <main id="main">
       <section class="section error-page" aria-labelledby="error-title">
         <div class="container error-page__inner">
-          <img src="/img/logo.png" alt="Dishari logo" width="88" height="125">
-          <h1 id="error-title" class="section__title">Something went wrong</h1>
-          <p class="lead">An unexpected error occurred. Please try again in a few minutes.</p>
-          <a class="btn btn--primary" href="/">Back to home</a>
+          <img src="/img/logo.png" alt="${escapeHtml(serverError.logoAlt)}" width="88" height="125">
+          <h1 id="error-title" class="section__title">${escapeHtml(serverError.title)}</h1>
+          <p class="lead">${escapeHtml(serverError.description)}</p>
+          <a class="btn btn--primary" href="/">${escapeHtml(serverError.homeLink)}</a>
         </div>
       </section>
     </main>

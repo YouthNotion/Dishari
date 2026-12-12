@@ -64,13 +64,23 @@ the **production build**, served locally with the same security headers Vercel s
 
 Screenshots depend on fonts and the browser build, so run the browser tests inside the official
 Playwright container. Its version must match `@playwright/test` in `package.json`; CI uses the
-same image. With Podman (or replace `podman` with `docker`):
+same image.
 
 ```bash
 npm run build
+
+# Podman (rootless: files it writes stay owned by you)
 podman run --rm --ipc=host -v "$PWD":/work:z -w /work \
   mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test
+
+# Docker: run as your own user, or new snapshots and reports end up owned by root
+docker run --rm --ipc=host --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/work -w /work \
+  mcr.microsoft.com/playwright:v1.66.0-noble npx playwright test
 ```
+
+The tests start their own server for the build on port 4173 (set `E2E_PORT` to change it), so
+stop anything else using that port. Run `npm run build` again after every change you want to
+test: the server serves whatever is in `.vercel/output`.
 
 After an **intended** visual change, add `--update-snapshots` to that command, then review the
 changed images in the pull request. Never update snapshots to hide an unexplained difference.

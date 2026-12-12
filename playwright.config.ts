@@ -5,7 +5,8 @@ import { defineConfig, devices } from "@playwright/test";
 // Visual snapshots must be generated and compared inside the official Playwright
 // container, so fonts and rendering match CI (see README.md → "Browser tests").
 
-const port = Number(process.env.PORT ?? 4173);
+// A dedicated variable: the generic PORT is often already set (e.g. to the dev server's 3000).
+const port = Number(process.env.E2E_PORT ?? 4173);
 
 export default defineConfig({
   testDir: "tests/e2e",
@@ -26,7 +27,9 @@ export default defineConfig({
     command: "node scripts/serve-vercel-output.mjs",
     env: { PORT: String(port) },
     url: `http://127.0.0.1:${port}/healthz`,
-    reuseExistingServer: !process.env.CI,
+    // Always start a fresh server: it loads the build output once, so a server left running
+    // from an earlier build would test stale output (and record stale snapshots).
+    reuseExistingServer: false,
     timeout: 30_000,
   },
 });

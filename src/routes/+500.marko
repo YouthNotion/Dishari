@@ -1,6 +1,8 @@
+import content from "../content.json" with { type: "json" };
+
 <error-page>
-  <img src="/img/logo.png" alt="Dishari logo" width="88" height="125">
-  <h1 id="error-title" class="section__title">Something went wrong</h1>
-  <p class="lead">An unexpected error occurred. Please try again in a few minutes.</p>
-  <a class="btn btn--primary" href="/">Back to home</a>
+  <img src="/img/logo.png" alt=content.errors.serverError.logoAlt width="88" height="125">
+  <h1 id="error-title" class="section__title">${content.errors.serverError.title}</h1>
+  <p class="lead">${content.errors.serverError.description}</p>
+  <a class="btn btn--primary" href="/">${content.errors.serverError.homeLink}</a>
 </error-page>

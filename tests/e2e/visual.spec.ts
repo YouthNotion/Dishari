@@ -33,10 +33,12 @@ for (const width of widths) {
 
       for (const { name, path } of pages) {
         test(name, async ({ page }) => {
-          // Freeze timers so the hero phrase never starts typing mid-screenshot.
-          await page.clock.install();
+          // Freeze the page's clock before it loads, so the hero phrase's typing timers never
+          // fire, however slowly the page loads.
+          const frozenAt = new Date("2026-06-01T12:00:00Z");
+          await page.clock.install({ time: frozenAt });
+          await page.clock.pauseAt(new Date(frozenAt.getTime() + 1));
           await page.goto(path);
-          await page.clock.pauseAt(Date.now() + 1000);
           await settle(page);
 
           await expect(page).toHaveScreenshot(`${name}-${width}-${scheme}.png`, {

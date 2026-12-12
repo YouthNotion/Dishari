@@ -185,5 +185,20 @@
       "imageAlt": "Gourd plant with a growing fruit",
       "description": "Sustainable farming skills"
     }
-  ]
+  ],
+  "errors": {
+    "notFound": {
+      "documentTitle": "Page not found",
+      "title": "Sorry, we couldn’t find that page",
+      "description": "The page may have moved, or the link may be mistyped.",
+      "homeLink": "Back to home"
+    },
+    "serverError": {
+      "documentTitle": "Server error",
+      "title": "Something went wrong",
+      "description": "An unexpected error occurred. Please try again in a few minutes.",
+      "homeLink": "Back to home",
+      "logoAlt": "Dishari logo"
+    }
+  }
 }

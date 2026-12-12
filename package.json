@@ -9,12 +9,12 @@
     "build": "npm run build:client && marko-run build && tsc --noEmit && node scripts/prepare-vercel-output.mjs",
     "preview": "marko-run preview",
     "image:generate": "node scripts/make-social-image.mjs",
-    "check": "prettier --check \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json .github/workflows/ci.yml && npm run build",
+    "check": "prettier --check \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json tsconfig.e2e.json .github/workflows/ci.yml && npm run build && tsc -p tsconfig.e2e.json",
     "pretest": "npm run build:client",
     "test": "tsx --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "typecheck": "marko-run build && tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json .github/workflows/ci.yml"
+    "typecheck": "marko-run build && tsc --noEmit && tsc -p tsconfig.e2e.json",
+    "format": "prettier --write \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json tsconfig.e2e.json .github/workflows/ci.yml"
   },
   "engines": {
     "node": ">=22"
