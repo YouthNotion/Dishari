@@ -94,7 +94,14 @@ function measureLayout(page: Page) {
       phraseEl.textContent = original;
     }
 
+    // The footer reaches at least the bottom of the screen, even on short pages.
+    const footer = document.querySelector(".site-footer");
+    const footerGap = footer
+      ? window.innerHeight - (footer.getBoundingClientRect().bottom + window.scrollY)
+      : 0;
+
     return {
+      footerGap,
       sidewaysScroll: document.documentElement.scrollWidth - viewportWidth,
       overflowing,
       smallTargets,
@@ -118,6 +125,7 @@ for (const width of widths) {
         expect(layout.smallTargets, "tap targets under 24x24px").toEqual([]);
         expect(layout.smallestFont, "smallest text size (px)").toBeGreaterThanOrEqual(12);
         expect(layout.phrasesThatDoNotFit, "hero phrases that wrap or overflow").toEqual([]);
+        expect(layout.footerGap, "space below the footer (px)").toBeLessThanOrEqual(1);
       });
     }
 

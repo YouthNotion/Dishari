@@ -81,6 +81,16 @@ body {
   line-height: 1.65;
   color: var(--ink);
   background: var(--bg);
+  /* Sticky footer: the page is at least as tall as the screen and <main> takes the spare
+     space, so on short pages the footer sits at the bottom instead of floating mid-screen. */
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100dvh;
+}
+
+body > main {
+  flex: 1 0 auto;
 }
 
 img {
