@@ -94,6 +94,7 @@ import content from "../content.json" with { type: "json" };
     color: var(--ink);
     font-weight: 600;
     text-decoration: none;
+    white-space: nowrap;
   }
   .site-nav a:hover {
     background: var(--chip);
@@ -131,7 +132,10 @@ import content from "../content.json" with { type: "json" };
     display: none;
   }
 
-  @media (max-width: 860px) {
+  /* Below 1024px the full nav no longer reliably fits on one row: it needs about 840px with
+     a typical system font, and wider fonts need more. So the menu collapses behind the
+     toggle here, with headroom for those fonts. Keep in sync with public/css/noscript.css. */
+  @media (max-width: 1023px) {
     .nav-toggle {
       display: inline-grid;
     }

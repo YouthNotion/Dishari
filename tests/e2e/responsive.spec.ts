@@ -5,7 +5,8 @@ import { pages } from "./site.ts";
 // no sideways scrolling, tap targets of at least 24x24px (WCAG 2.2 AA), readable text,
 // hero phrases that fit on one line, and a working mobile menu.
 
-const widths = [320, 360, 375, 390, 414, 768, 820, 1024, 1280, 1440];
+// 900-1000 cover the range just below the menu breakpoint (1024px), where the full nav is tightest.
+const widths = [320, 360, 375, 390, 414, 768, 820, 900, 960, 1000, 1024, 1280, 1440];
 
 /** Measure the rendered layout in the browser. */
 function measureLayout(page: Page) {
@@ -94,6 +95,11 @@ function measureLayout(page: Page) {
       phraseEl.textContent = original;
     }
 
+    // Desktop nav links must stay on one line (each is one control-height pill).
+    const wrappedNavLinks = [...document.querySelectorAll(".site-nav a")]
+      .filter((a) => visible(a) && a.getBoundingClientRect().height > 44)
+      .map(describe);
+
     // The footer reaches at least the bottom of the screen, even on short pages.
     const footer = document.querySelector(".site-footer");
     const footerGap = footer
@@ -101,6 +107,7 @@ function measureLayout(page: Page) {
       : 0;
 
     return {
+      wrappedNavLinks,
       footerGap,
       sidewaysScroll: document.documentElement.scrollWidth - viewportWidth,
       overflowing,
@@ -125,6 +132,7 @@ for (const width of widths) {
         expect(layout.smallTargets, "tap targets under 24x24px").toEqual([]);
         expect(layout.smallestFont, "smallest text size (px)").toBeGreaterThanOrEqual(12);
         expect(layout.phrasesThatDoNotFit, "hero phrases that wrap or overflow").toEqual([]);
+        expect(layout.wrappedNavLinks, "nav links wrapped onto two lines").toEqual([]);
         expect(layout.footerGap, "space below the footer (px)").toBeLessThanOrEqual(1);
       });
     }
