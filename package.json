@@ -5,15 +5,17 @@
   "scripts": {
     "predev": "npm run build:client",
     "dev": "marko-run dev",
-    "build:client": "tsc -p tsconfig.browser.json",
-    "build": "npm run build:client && marko-run build && tsc --noEmit && node tools/prepare-vercel-output.mjs",
+    "build:client": "node -e \"require('node:fs').rmSync('public/js', { recursive: true, force: true })\" && tsc -p tsconfig.browser.json",
+    "build": "npm run build:client && marko-run build && tsc --noEmit && node scripts/prepare-vercel-output.mjs",
+    "prepreview": "npm run build:client",
     "preview": "marko-run preview",
-    "image:generate": "node tools/make-social-image.mjs",
-    "check": "prettier --check \"src/**/*.{ts,marko,json}\" \"tests/**/*.js\" tools/csp-console.mjs tools/production-browser-test.mjs tools/serve-vercel-output.mjs tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json .github/workflows/ci.yml && npm run build",
+    "image:generate": "node scripts/make-social-image.mjs",
+    "check": "prettier --check \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json tsconfig.e2e.json .github/workflows/ci.yml && npm run build && tsc -p tsconfig.e2e.json",
     "pretest": "npm run build:client",
     "test": "tsx --test tests/*.test.js",
-    "typecheck": "marko-run build && tsc --noEmit",
-    "format": "prettier --write \"src/**/*.{ts,marko,json}\" \"tests/**/*.js\" tools/csp-console.mjs tools/production-browser-test.mjs tools/serve-vercel-output.mjs tools/make-social-image.mjs tools/prepare-vercel-output.mjs vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json .github/workflows/ci.yml"
+    "test:e2e": "playwright test",
+    "typecheck": "npm run build:client && marko-run build && tsc --noEmit && tsc -p tsconfig.e2e.json",
+    "format": "prettier --write \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json tsconfig.e2e.json .github/workflows/ci.yml"
   },
   "engines": {
     "node": ">=22"
@@ -24,6 +26,7 @@
     "marko": "^6.5.3"
   },
   "devDependencies": {
+    "@playwright/test": "1.66.0",
     "@types/node": "^26.6.11",
     "prettier": "^3.10.1",
     "prettier-plugin-marko": "^4.1.5",

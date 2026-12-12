@@ -24,3 +24,25 @@ import content from "../../content.json" with { type: "json" };
     </div>
   </div>
 </section>
+
+<style>
+  .split {
+    display: grid;
+    gap: 48px;
+    align-items: center;
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 1.1fr 1fr;
+    }
+  }
+  .split__media {
+    margin: 0;
+  }
+  .split__media img {
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+  }
+</style>

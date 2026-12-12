@@ -21,49 +21,50 @@ import { phoneLinks } from "../../lib/phone.ts";
           target="_blank"
         >
           <icon name="whatsapp" size=18/>
-          ${" "}WhatsApp<span class="visually-hidden">${" "}(opens in a new tab)</span>
+          ${" "}WhatsApp<span class="visually-hidden">${" "}${content.site.newTabNote}</span>
         </a>
       </div>
     </div>
     <ul class="contact__list" role="list">
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="phone" size=20/>
-        </span>
-        <div>
-          <h2>${content.pages.contact.phoneTitle}</h2>
-          <a href="tel:" + phone.tel>${content.site.phone}</a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="mail" size=20/>
-        </span>
-        <div>
-          <h2>${content.pages.contact.emailTitle}</h2>
-          <a href="mailto:" + content.site.email>${content.site.email}</a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="facebook" size=20/>
-        </span>
-        <div>
-          <h2>${content.pages.contact.facebookTitle}</h2>
-          <a href=content.site.facebookUrl rel="noopener" target="_blank">
-            ${content.pages.contact.facebookLink}<span class="visually-hidden">${" "}(opens in a new tab)</span>
-          </a>
-        </div>
-      </li>
-      <li class="contact__item">
-        <span class="contact__icon">
-          <icon name="map-pin" size=20/>
-        </span>
-        <div>
-          <h2>${content.pages.contact.addressTitle}</h2>
-          <address>${content.site.address}</address>
-        </div>
-      </li>
+      <contact-card icon="phone" title=content.pages.contact.phoneTitle>
+        <a href="tel:" + phone.tel>${content.site.phone}</a>
+      </contact-card>
+      <contact-card icon="mail" title=content.pages.contact.emailTitle>
+        <a href="mailto:" + content.site.email>${content.site.email}</a>
+      </contact-card>
+      <contact-card icon="facebook" title=content.pages.contact.facebookTitle>
+        <a href=content.site.facebookUrl rel="noopener" target="_blank">
+          ${content.pages.contact.facebookLink}<span class="visually-hidden">${" "}${content.site.newTabNote}</span>
+        </a>
+      </contact-card>
+      <contact-card icon="map-pin" title=content.pages.contact.addressTitle>
+        <address>${content.site.address}</address>
+      </contact-card>
     </ul>
   </div>
 </section>
+
+<style>
+  /* ---------- Contact ---------- */
+  .contact {
+    display: grid;
+    gap: 40px;
+    align-items: start;
+  }
+  @media (min-width: 900px) {
+    .contact {
+      grid-template-columns: 1fr 1.1fr;
+      gap: 64px;
+    }
+  }
+  .contact__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+  }
+  .contact__list {
+    display: grid;
+    gap: 12px;
+  }
+</style>

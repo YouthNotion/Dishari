@@ -1,0 +1,57 @@
+export interface Input {
+  number: number;
+  name: string;
+  beneficiaries: string;
+  provisions: string[];
+}
+
+<article class="card project">
+  <span class="project__number" aria-hidden="true">${input.number}</span>
+  <h2 class="card__title">${input.name}</h2>
+  <p class="project__who">${input.beneficiaries}</p>
+  <ul class="checklist" role="list">
+    <for|provision| of=input.provisions>
+      <li>
+        <icon name="check" size=18/>
+        ${provision}
+      </li>
+    </for>
+  </ul>
+</article>
+
+<style>
+  .project {
+    position: relative;
+    overflow: hidden;
+  }
+  .project__number {
+    position: absolute;
+    top: -18px;
+    right: 12px;
+    font-size: 7rem;
+    font-weight: 800;
+    line-height: 1;
+    color: var(--tint);
+    pointer-events: none;
+  }
+  .project > :not(.project__number) {
+    position: relative;
+  }
+  .project__who {
+    color: var(--ink-muted);
+  }
+  .checklist {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px 12px;
+  }
+  .checklist li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .checklist .icon {
+    color: var(--accent);
+    flex: none;
+  }
+</style>

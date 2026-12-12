@@ -15,7 +15,7 @@ import { phoneLinks } from "../lib/phone.ts";
           href=content.site.facebookUrl
           rel="noopener"
           target="_blank"
-          aria-label="Facebook (opens in a new tab)"
+          aria-label="Facebook " + content.site.newTabNote
         >
           <icon name="facebook" size=18/>
         </a>
@@ -25,7 +25,7 @@ import { phoneLinks } from "../lib/phone.ts";
           href="https://wa.me/" + phone.whatsapp
           rel="noopener"
           target="_blank"
-          aria-label="WhatsApp (opens in a new tab)"
+          aria-label="WhatsApp " + content.site.newTabNote
         >
           <icon name="whatsapp" size=18/>
         </a>
@@ -39,3 +39,45 @@ import { phoneLinks } from "../lib/phone.ts";
     </ul>
   </div>
 </footer>
+
+<style>
+  /* ---------- Footer ---------- */
+  .site-footer {
+    background: var(--footer-bg);
+    color: var(--footer-ink);
+    font-size: 0.9375rem;
+  }
+  .site-footer__inner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    padding-block: 18px;
+  }
+  .site-footer__copy {
+    margin: 0;
+  }
+  .site-footer__links {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .site-footer__links a {
+    display: inline-grid;
+    place-items: center;
+    min-width: 36px;
+    height: 36px;
+    padding: 0 8px;
+    border-radius: 999px;
+    color: var(--footer-link);
+    text-decoration: none;
+  }
+  .site-footer__links a:hover {
+    background: var(--footer-link-hover-bg);
+    color: var(--footer-link-hover);
+  }
+  .site-footer__top {
+    font-weight: 600;
+  }
+</style>

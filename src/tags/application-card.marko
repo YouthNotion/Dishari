@@ -1,0 +1,30 @@
+export interface Input {
+  /** Used for the heading id and the section's aria-labelledby. */
+  id: string;
+  title: string;
+  description: string;
+  email: string;
+  variant: "primary" | "outline";
+}
+
+<section class="card application-card" aria-labelledby=input.id>
+  <h2 id=input.id class="card__title">${input.title}</h2>
+  <p>${input.description}</p>
+  <a class="btn btn--" + input.variant href="mailto:" + input.email>${input.email}</a>
+</section>
+
+<style>
+  .application-card {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    text-align: left;
+  }
+  .application-card p {
+    flex: 1;
+    color: var(--ink-muted);
+  }
+  .application-card .btn {
+    margin-top: 8px;
+  }
+</style>

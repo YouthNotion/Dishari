@@ -49,15 +49,134 @@ import { dhakaYear } from "../lib/date.ts";
     </header>
     <div class="grid grid--3">
       <for|page| of=content.pages.home.links by="href">
-        <article class="card page-link-card">
-          <h3 class="card__title"><a href=page.href>${page.title}</a></h3>
-          <p>${page.description}</p>
-          <a class="link-arrow" href=page.href>
-            ${page.title}
-            <icon name="arrow-right" size=18/>
-          </a>
-        </article>
+        <page-link-card href=page.href title=page.title description=page.description/>
       </for>
     </div>
   </div>
 </section>
+
+<style>
+  /* ---------- Hero ---------- */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background:
+      radial-gradient(60% 80% at 100% 0%, var(--glow), transparent 70%),
+      radial-gradient(50% 60% at 0% 100%, var(--glow), transparent 70%),
+      linear-gradient(180deg, var(--tint), var(--bg));
+    border-bottom: 1px solid var(--line);
+  }
+  .hero__inner {
+    display: grid;
+    align-items: center;
+    gap: 40px;
+    padding-block: clamp(56px, 9vw, 104px);
+  }
+  @media (min-width: 900px) {
+    .hero__inner {
+      grid-template-columns: minmax(0, 1.35fr) minmax(260px, 0.65fr);
+      gap: clamp(40px, 7vw, 88px);
+    }
+  }
+  .hero__text {
+    container-type: inline-size;
+    min-width: 0;
+  }
+  /* Sized from the text column's width (cqi) so the longest phrase always fits on one line. */
+  .hero__title {
+    font-size: clamp(1.25rem, 7.6cqi, 3.25rem);
+    letter-spacing: -0.02em;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 480px) {
+    .hero__title {
+      font-size: clamp(1.125rem, 6cqi, 3.25rem);
+    }
+  }
+  /* Each rotating phrase stays on one line, so the hero never changes shape while typing.
+   The cqi-based title size keeps the longest phrase within the column down to ~280px. */
+  .hero__phrase {
+    display: block;
+    color: var(--accent);
+    white-space: nowrap;
+    min-height: 1.2em;
+  }
+  .hero__phrase.is-typing::after {
+    content: "";
+    display: inline-block;
+    width: 3px;
+    height: 0.9em;
+    margin-left: 4px;
+    background: currentColor;
+    vertical-align: -0.05em;
+    animation: blink 1s steps(1) infinite;
+  }
+  @keyframes blink {
+    50% {
+      opacity: 0;
+    }
+  }
+  .hero__lead {
+    font-size: 1.1875rem;
+    color: var(--ink-muted);
+    max-width: 52ch;
+    margin: 0 0 28px;
+  }
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+  }
+
+  .hero__impact {
+    padding: 24px;
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+  }
+  .hero__impact > .eyebrow {
+    margin-bottom: 12px;
+  }
+  .hero__facts {
+    display: grid;
+    grid-template-columns: repeat(3, max-content);
+    gap: 12px clamp(20px, 5vw, 40px);
+    margin: 0;
+  }
+  .hero__facts dt {
+    font-size: 1.75rem;
+    font-weight: 800;
+    line-height: 1.1;
+    color: var(--accent-strong);
+  }
+  .hero__facts dd {
+    margin: 0;
+    font-size: 0.875rem;
+    line-height: 1.35;
+    color: var(--ink-muted);
+  }
+  @media (min-width: 900px) {
+    .hero__facts {
+      grid-template-columns: 1fr;
+      gap: 0;
+    }
+    .hero__facts div {
+      padding-block: 16px;
+    }
+    .hero__facts div + div {
+      border-top: 1px solid var(--line);
+    }
+    .hero__facts dt {
+      font-size: 2rem;
+    }
+  }
+  @media (max-width: 480px) {
+    .hero__facts {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .hero__facts dt {
+      font-size: 1.5rem;
+    }
+  }
+</style>

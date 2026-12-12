@@ -37,3 +37,143 @@ import content from "../content.json" with { type: "json" };
     </nav>
   </div>
 </header>
+
+<style>
+  /* ---------- Header / nav ---------- */
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    background: var(--header-bg);
+    backdrop-filter: saturate(160%) blur(10px);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.2s,
+      box-shadow 0.2s;
+  }
+  .site-header.is-scrolled {
+    border-color: var(--line);
+    box-shadow: 0 4px 16px var(--shadow-color);
+  }
+  .site-header__inner {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding-block: 8px;
+  }
+
+  .brand {
+    display: inline-flex;
+    margin-right: auto;
+    text-decoration: none;
+    border-radius: var(--radius-sm);
+  }
+  /* Full logo (mark + wordmark): tall enough for "Dishari" to read clearly. */
+  .brand__logo {
+    height: 84px;
+    width: auto;
+  }
+  @media (max-width: 860px) {
+    .brand__logo {
+      height: 64px;
+    }
+  }
+
+  .site-nav ul {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .site-nav a {
+    display: inline-flex;
+    align-items: center;
+    height: var(--control-h);
+    padding: 0 16px;
+    border-radius: 999px;
+    color: var(--ink);
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .site-nav a:hover {
+    background: var(--chip);
+    color: var(--heading);
+  }
+  .site-nav a.site-nav__cta {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .site-nav a.site-nav__cta:hover {
+    background: var(--brand-hover);
+  }
+
+  .header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .nav-toggle {
+    display: inline-grid;
+    place-items: center;
+    width: var(--control-h);
+    height: var(--control-h);
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--surface);
+    color: var(--heading);
+    cursor: pointer;
+  }
+  .nav-toggle:hover {
+    background: var(--chip);
+  }
+  .nav-toggle {
+    display: none;
+  }
+
+  /* Below 1024px the full nav no longer reliably fits on one row: it needs about 840px with
+     a typical system font, and wider fonts need more. So the menu collapses behind the
+     toggle here, with headroom for those fonts. Keep in sync with public/css/noscript.css. */
+  @media (max-width: 1023px) {
+    .nav-toggle {
+      display: inline-grid;
+    }
+    .nav-toggle__close,
+    .nav-toggle[aria-expanded="true"] .nav-toggle__open {
+      display: none;
+    }
+    .nav-toggle[aria-expanded="true"] .nav-toggle__close {
+      display: inline;
+    }
+
+    .site-nav {
+      position: absolute;
+      inset: 100% 0 auto 0;
+      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      box-shadow: 0 12px 24px var(--shadow-color);
+      padding: 8px var(--gutter) 16px;
+    }
+    /* Collapsed until toggled; without JS, css/noscript.css shows it as a normal block. */
+    .site-nav:not(.is-open) {
+      display: none;
+    }
+    .site-nav ul {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    .site-nav a {
+      display: flex;
+      height: auto;
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+    }
+    .site-header__inner {
+      position: static;
+    }
+    .site-header {
+      position: sticky;
+    }
+  }
+</style>

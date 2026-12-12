@@ -1,19 +1,30 @@
-/* Loaded only when JavaScript is disabled (from a <noscript> in base.html).
+/* Loaded only when JavaScript is disabled (from a <noscript> in +layout.marko).
    Without JS the mobile menu can't be toggled, so instead of the collapsible
-   overlay it is shown as a normal block under the logo. */
+   overlay it is shown as a normal block under the logo.
+   Every rule is !important so this fallback wins regardless of the order in which
+   the stylesheets load (the main stylesheet is bundled and may load after it). */
 
-.nav-toggle { display: none !important; }
-.site-nav { display: block !important; }
+.nav-toggle {
+  display: none !important;
+}
+.site-nav {
+  display: block !important;
+}
 
-@media (max-width: 860px) {
+/* Same breakpoint as the collapsible menu in src/tags/site-header.marko. */
+@media (max-width: 1023px) {
   /* A sticky header holding the whole menu would cover the page while scrolling. */
-  .site-header { position: static; }
-  .site-header__inner { flex-wrap: wrap; }
+  .site-header {
+    position: static !important;
+  }
+  .site-header__inner {
+    flex-wrap: wrap !important;
+  }
   .site-nav {
-    position: static;
-    width: 100%;
-    padding: 0 0 8px;
-    border: 0;
-    box-shadow: none;
+    position: static !important;
+    width: 100% !important;
+    padding: 0 0 8px !important;
+    border: 0 !important;
+    box-shadow: none !important;
   }
 }

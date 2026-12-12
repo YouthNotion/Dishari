@@ -12,12 +12,12 @@ export interface PageMetadata {
 
 export function getPageMetadata(route: string | undefined, meta: PageMetadata) {
   if (meta.errorStatus === 500) {
-    return { title: "Server error · Dishari" };
+    return { title: `${content.errors.serverError.documentTitle} · ${content.site.name}` };
   }
 
   if (!route) {
     return {
-      title: "Page not found · Dishari",
+      title: `${content.errors.notFound.documentTitle} · ${content.site.name}`,
       description: content.site.summary,
     };
   }

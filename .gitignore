@@ -9,16 +9,16 @@ dist/
 .env
 .env.*
 !.env.example
-/db.sqlite3
-/db.sqlite3-journal
 
 # Editors / OS
 .vscode/
 .idea/
 .DS_Store
 
-# Optional Python image-generation utility
-__pycache__/
-*.py[cod]
-.venv/
-venv/
+# Playwright output (snapshots under tests/e2e/__screenshots__ ARE committed)
+/playwright-report/
+/test-results/
+
+# Browser JavaScript compiled from src/client/ by `npm run build:client`
+# (runs automatically before dev, test and build, including on Vercel)
+/public/js/
