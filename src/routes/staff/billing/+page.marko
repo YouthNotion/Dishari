@@ -45,14 +45,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               <span data-only="receipt" hidden>Receipt number</span>
               <input name="reference" maxlength="40" autocomplete="off">
             </label>
-            <label>
-              <span>Issue date (required)</span>
-              <input name="issueDate" type="date" required value=today>
-            </label>
-            <label data-only="bill">
-              <span>Due date</span>
-              <input name="dueDate" type="date">
-            </label>
+            <date-fields name="issueDate" label="Issue date (required)" value=today required/>
+            <date-fields name="dueDate" label="Due date" only="bill"/>
             <label data-only="receipt" hidden>
               <span>Against bill number</span>
               <input name="againstBill" maxlength="40" autocomplete="off">
@@ -63,7 +57,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
             </label>
             <label>
               <span>Service period</span>
-              <input name="servicePeriod" maxlength="80" placeholder="e.g. January–March 2027">
+              <input name="servicePeriod" maxlength="80" placeholder="e.g. Jan–Mar 2027">
             </label>
           </div>
         </fieldset>
@@ -74,17 +68,17 @@ import { dhakaDateInput } from "../../../lib/date.ts";
             <span data-only="receipt" hidden>Received from</span>
           </legend>
           <div class="billing-grid">
-            <label class="billing-grid__wide">
+            <label class="billing-grid__span2">
               <span>Name or organisation</span>
               <input name="recipient" maxlength="120" autocomplete="off">
-            </label>
-            <label class="billing-grid__wide">
-              <span>Address</span>
-              <textarea name="recipientAddress" rows="2" maxlength="240"/>
             </label>
             <label>
               <span>Phone</span>
               <input name="recipientPhone" type="tel" maxlength="40" autocomplete="off">
+            </label>
+            <label class="billing-grid__span2">
+              <span>Address</span>
+              <input name="recipientAddress" maxlength="240" autocomplete="off">
             </label>
             <label>
               <span>Email</span>
@@ -131,8 +125,10 @@ import { dhakaDateInput } from "../../../lib/date.ts";
             </button>
           </div>
         </fieldset>
-        <button class="btn btn--outline" type="button" data-add-line>Add service line</button>
         <div class="billing-grid">
+          <button class="btn btn--outline billing-add" type="button" data-add-line>
+            Add service line
+          </button>
           <label>
             <span>Discount (BDT)</span>
             <input
@@ -171,10 +167,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
                 data-numeric="money"
               >
             </label>
-            <label>
-              <span>Payment date</span>
-              <input name="paymentDate" type="date">
-            </label>
+            <date-fields name="paymentDate" label="Payment date"/>
             <label>
               <span>Payment method</span>
               <select name="paymentMethod">
@@ -190,32 +183,33 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               <span>Cheque, transaction or reference number</span>
               <input name="paymentReference" maxlength="80" autocomplete="off">
             </label>
-            <label class="billing-grid__wide">
+            <label class="billing-grid__span2">
               <span>Bank or mobile financial service</span>
               <input name="paymentProvider" maxlength="80" autocomplete="off">
             </label>
           </div>
         </fieldset>
 
-        <fieldset class="billing-group" data-only="bill">
-          <legend>Payment instructions</legend>
-          <label>
-            <span>How to pay, such as a bank account or mobile wallet number</span>
-            <textarea name="paymentInstructions" rows="2" maxlength="300"/>
-          </label>
-        </fieldset>
-
         <fieldset class="billing-group">
-          <legend>Notes</legend>
-          <label>
-            <span>Terms or other notes to print</span>
-            <textarea name="notes" rows="2" maxlength="400"/>
-          </label>
+          <legend>
+            <span data-only="bill">Payment instructions and notes</span>
+            <span data-only="receipt" hidden>Notes</span>
+          </legend>
+          <div class="billing-grid billing-grid--pair">
+            <label data-only="bill">
+              <span>How to pay, such as a bank account or mobile wallet number</span>
+              <textarea name="paymentInstructions" rows="2" maxlength="300"/>
+            </label>
+            <label>
+              <span>Terms or other notes to print</span>
+              <textarea name="notes" rows="2" maxlength="400"/>
+            </label>
+          </div>
         </fieldset>
 
         <fieldset class="billing-group">
           <legend>Signature and stamp</legend>
-          <div class="billing-grid">
+          <div class="billing-grid billing-grid--pair">
             <label>
               <span>Signed by (name)</span>
               <input name="signerName" maxlength="80" autocomplete="off">
@@ -225,51 +219,51 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               <input name="signerDesignation" maxlength="80" autocomplete="off">
             </label>
           </div>
+          <div class="billing-sign-row">
+            <canvas
+              class="billing-signature"
+              data-signature-pad
+              width="600"
+              height="200"
+              role="img"
+              aria-label="Signature drawing area"
+              aria-describedby="signature-hint"
+            />
+            <div class="billing-sign-row__actions">
+              <button class="btn btn--outline" type="button" data-signature-upload-button>
+                Upload signature image
+              </button>
+              <input
+                class="visually-hidden"
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                tabindex="-1"
+                aria-hidden="true"
+                data-signature-upload
+              >
+              <button class="btn btn--outline" type="button" data-signature-clear>
+                Clear signature
+              </button>
+              <button class="btn btn--outline" type="button" data-stamp-upload-button>
+                Upload stamp image
+              </button>
+              <input
+                class="visually-hidden"
+                type="file"
+                accept="image/png, image/jpeg, image/webp"
+                tabindex="-1"
+                aria-hidden="true"
+                data-stamp-upload
+              >
+              <button class="btn btn--outline" type="button" data-stamp-clear hidden>
+                Remove stamp
+              </button>
+            </div>
+          </div>
           <p class="billing-hint" id="signature-hint">
-            Draw a signature with a mouse, finger or stylus, or upload a picture of one. Leave these
-            empty to sign and stamp the printed copy by hand; nothing is printed in their place.
+            Draw a signature in the box or upload pictures. Leave them empty to sign and stamp the
+            printed copy by hand; nothing is printed in their place.
           </p>
-          <canvas
-            class="billing-signature"
-            data-signature-pad
-            width="600"
-            height="200"
-            role="img"
-            aria-label="Signature drawing area"
-            aria-describedby="signature-hint"
-          />
-          <div class="billing-signature__actions">
-            <button class="btn btn--outline" type="button" data-signature-upload-button>
-              Upload signature image
-            </button>
-            <input
-              class="visually-hidden"
-              type="file"
-              accept="image/png, image/jpeg, image/webp"
-              tabindex="-1"
-              aria-hidden="true"
-              data-signature-upload
-            >
-            <button class="btn btn--outline" type="button" data-signature-clear>
-              Clear signature
-            </button>
-          </div>
-          <div class="billing-signature__actions">
-            <button class="btn btn--outline" type="button" data-stamp-upload-button>
-              Upload stamp image
-            </button>
-            <input
-              class="visually-hidden"
-              type="file"
-              accept="image/png, image/jpeg, image/webp"
-              tabindex="-1"
-              aria-hidden="true"
-              data-stamp-upload
-            >
-            <button class="btn btn--outline" type="button" data-stamp-clear hidden>
-              Remove stamp
-            </button>
-          </div>
         </fieldset>
 
         <p class="billing-note">
@@ -331,18 +325,9 @@ import { dhakaDateInput } from "../../../lib/date.ts";
       gap: 20px;
       align-items: start;
     }
+    /* The whole A4 page is shown and scrolls with the page: no frame of its own. */
     .billing-workspace > .billing-preview {
-      position: sticky;
-      top: 96px;
       margin-top: 0;
-    }
-    /* Keep the sticky preview within the window; a tall sheet scrolls inside its frame. */
-    .billing-workspace > .billing-preview .billing-preview__viewport {
-      max-height: calc(100dvh - 160px);
-      overflow-y: auto;
-      /* Reserve the scrollbar's room so its appearing cannot change the width, rescale the
-         sheet, change its height and toggle the scrollbar again. */
-      scrollbar-gutter: stable;
     }
   }
   .card.billing-form {
@@ -358,9 +343,12 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 10px 12px;
   }
-  .billing-form label {
+  /* The label text fills the space above the input, so the inputs in a row line up at the
+     bottom even when one label wraps onto two lines. */
+  .billing-form label,
+  .billing-form .date-fields {
     display: grid;
-    align-content: start;
+    grid-template-rows: 1fr auto;
     gap: 4px;
     color: var(--ink-muted);
     font-size: 0.9rem;
@@ -402,8 +390,12 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .billing-form [hidden] {
     display: none !important;
   }
-  .billing-grid__wide {
-    grid-column: 1 / -1;
+  .billing-form label > span:not(.billing-affix) {
+    align-self: end;
+  }
+  .billing-add {
+    align-self: end;
+    justify-content: center;
   }
   .billing-group {
     display: grid;
@@ -425,21 +417,29 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     font-size: 0.85rem;
   }
   /* The pad is a piece of paper: fixed white like the preview sheet, in both themes. */
+  .billing-sign-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 10px;
+  }
+  .billing-sign-row__actions {
+    display: grid;
+    grid-template-columns: repeat(2, auto);
+    gap: 8px;
+    justify-content: start;
+  }
   .billing-signature {
     display: block;
+    flex: 1 1 240px;
     width: 100%;
-    max-width: 420px;
+    max-width: 330px;
     aspect-ratio: 3 / 1;
     border: 1px dashed var(--line);
     border-radius: var(--radius-sm);
     background: #fff;
     cursor: crosshair;
     touch-action: none;
-  }
-  .billing-signature__actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
   }
   .billing-line {
     display: grid;
@@ -752,7 +752,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     font-size: 7.5pt;
     break-inside: avoid;
   }
-  @container (max-width: 560px) {
+  @container (max-width: 500px) {
     .billing-line {
       grid-template-columns: minmax(0, 1fr) 1fr;
     }
@@ -763,9 +763,15 @@ import { dhakaDateInput } from "../../../lib/date.ts";
       justify-self: start;
     }
   }
-  @container (min-width: 680px) {
+  @container (min-width: 540px) {
     .billing-grid {
       grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .billing-grid.billing-grid--pair {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .billing-grid__span2 {
+      grid-column: span 2;
     }
   }
   @container (max-width: 460px) {
