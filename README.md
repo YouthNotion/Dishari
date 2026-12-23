@@ -17,7 +17,8 @@ accounts or forms.
 - **Progressive enhancement:** the main content works without JavaScript; same-origin scripts
   add the navigation, theme and hero interactions. The theme bootstrap runs before first paint.
 - **TypeScript:** application modules are type-checked; browser TypeScript is compiled to
-  same-origin JavaScript before development and production builds. Tests and tools remain JavaScript.
+  same-origin JavaScript before development and production builds. Browser tests are
+  TypeScript; unit tests and build scripts are JavaScript modules.
 - **Secure by default:** same-origin CSP and security headers, no third-party fonts, scripts or
   CDNs.
 
