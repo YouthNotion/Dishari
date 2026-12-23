@@ -75,21 +75,26 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   // Money, counts and percentages accept only what they can hold. Typing or pasting
   // anything else is blocked; pasted commas and spaces are dropped and Bengali digits
   // become ASCII digits.
-  type NumericKind = "money" | "count" | "percent";
+  type NumericKind = "money" | "count" | "percent" | "day" | "month" | "year";
   const numericShape: Record<NumericKind, RegExp> = {
     money: /^\d{0,8}(\.\d{0,2})?$/,
     count: /^\d{0,4}$/,
     percent: /^\d{0,3}(\.\d{0,2})?$/,
+    day: /^\d{0,2}$/,
+    month: /^\d{0,2}$/,
+    year: /^\d{0,4}$/,
   };
+  /** Largest value each kind accepts while typing. */
+  const numericLimit: Partial<Record<NumericKind, number>> = { percent: 100, day: 31, month: 12 };
   const numericKind = (target: EventTarget | null): NumericKind | null => {
     if (!(target instanceof HTMLInputElement)) return null;
     const kind = target.dataset.numeric;
-    return kind === "money" || kind === "count" || kind === "percent" ? kind : null;
+    return kind && kind in numericShape ? (kind as NumericKind) : null;
   };
   const normalizeDigits = (text: string) =>
     text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, "");
   const fitsKind = (kind: NumericKind, value: string) =>
-    numericShape[kind].test(value) && (kind !== "percent" || Number(value || 0) <= 100);
+    numericShape[kind].test(value) && Number(value || 0) <= (numericLimit[kind] ?? Infinity);
 
   form.addEventListener("beforeinput", (event) => {
     const input = event.target as HTMLInputElement;
@@ -116,7 +121,8 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   function numericError(input: HTMLInputElement) {
     const kind = numericKind(input);
     const value = input.value;
-    if (!kind || value === "") return "";
+    // Date parts are checked together, as a date, by dateError.
+    if (!kind || value === "" || kind === "day" || kind === "month" || kind === "year") return "";
     if (!fitsKind(kind, value) || !/\d/.test(value)) {
       return kind === "percent"
         ? "Enter a percentage from 0 to 100."
@@ -126,6 +132,37 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     }
     if (kind === "count" && Number(value) < 1) return "Enter a whole number of 1 or more.";
     return "";
+  }
+  // ----- Dates (day, month, year boxes from src/tags/date-fields.marko) -----
+  const dateParts = (group: Element) =>
+    [...group.querySelectorAll<HTMLInputElement>("input")].map((input) => input.value.trim());
+
+  /** A date group's value as YYYY-MM-DD, or "" when it is empty or not a real date. */
+  function dateValue(name: string) {
+    const group = form!.querySelector(`[data-date="${name}"]`);
+    if (!group) return "";
+    const [day = "", month = "", year = ""] = dateParts(group);
+    const d = Number(day);
+    const m = Number(month);
+    const y = Number(year);
+    if (!day || !month || year.length !== 4 || y < 1900 || y > 2100) return "";
+    if (m < 1 || m > 12 || d < 1 || d > new Date(Date.UTC(y, m, 0)).getUTCDate()) return "";
+    return `${year}-${month.padStart(2, "0")}-${day.padStart(2, "0")}`;
+  }
+
+  /** Validate every date group; the message goes on its day box, which gets the focus. */
+  function checkDates() {
+    for (const group of form!.querySelectorAll<HTMLElement>("[data-date]")) {
+      const boxes = [...group.querySelectorAll<HTMLInputElement>("input")];
+      const empty = dateParts(group).every((part) => part === "");
+      let message = "";
+      if (empty && group.dataset.required !== undefined) {
+        message = "Enter the date as day, month and year.";
+      } else if (!empty && !dateValue(group.dataset.date ?? "")) {
+        message = "Enter a real date as day, month and year, such as 23 / 12 / 2026.";
+      }
+      boxes.forEach((box, index) => box.setCustomValidity(index === 0 ? message : ""));
+    }
   }
 
   function wordsBelowHundred(number: number): string {
@@ -275,6 +312,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     for (const input of form!.querySelectorAll<HTMLInputElement>("[data-numeric]")) {
       input.setCustomValidity(numericError(input));
     }
+    checkDates();
     if (
       !discount.validationMessage &&
       subtotalCents !== null &&
@@ -371,7 +409,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
       <div class="bill-print__payment">
         <h3>Payment received</h3>
         <p><b>Amount received:</b> ${receivedCents !== null ? `BDT ${money(receivedCents)}` : blank()}</p>
-        <p><b>Payment date:</b> ${escapeHtml(dateLabel(fieldValue("paymentDate"))) || blank()}</p>
+        <p><b>Payment date:</b> ${escapeHtml(dateLabel(dateValue("paymentDate"))) || blank()}</p>
         <p><b>Payment method:</b> ${methods}</p>
         <p><b>Cheque or transaction no.:</b> ${orBlank("paymentReference")}</p>
         ${optional("Bank or mobile financial service", "paymentProvider")}
@@ -386,7 +424,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
 
     const metaLine = (label: string, value: string) => `<p><b>${label}</b> ${value}</p>`;
     const optionalMeta = (label: string, name: string, isDate = false) => {
-      const value = isDate ? dateLabel(fieldValue(name)) : fieldValue(name);
+      const value = isDate ? dateLabel(dateValue(name)) : fieldValue(name);
       return value ? metaLine(label, escapeHtml(value)) : "";
     };
     const recipientDetails = [
@@ -430,7 +468,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
             <div class="bill-print__tag">${isReceipt ? "PAYMENT RECEIVED" : "SERVICE CHARGES"}</div>
             <div class="bill-print__meta">
               ${metaLine(isReceipt ? "Receipt No." : "Bill No.", orBlank("reference"))}
-              ${metaLine("Date", `<span class="bill-print__date">${escapeHtml(dateLabel(fieldValue("issueDate"))) || blank()}</span>`)}
+              ${metaLine("Date", `<span class="bill-print__date">${escapeHtml(dateLabel(dateValue("issueDate"))) || blank()}</span>`)}
               ${isReceipt ? optionalMeta("Against bill No.", "againstBill") : optionalMeta("Due date", "dueDate", true)}
               ${optionalMeta("Customer ref.", "customerReference")}
             </div>
@@ -583,6 +621,21 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", (event) => {
     if (event.target === documentType) updateDocumentType();
+    // A full day or month box moves on to the next box of its date.
+    const target = event.target;
+    const kind = numericKind(target);
+    const deleting = event instanceof InputEvent && event.inputType.startsWith("delete");
+    if (
+      (kind === "day" || kind === "month") &&
+      !deleting &&
+      target instanceof HTMLInputElement &&
+      target.value.length === 2
+    ) {
+      const boxes = [
+        ...(target.closest("[data-date]")?.querySelectorAll<HTMLInputElement>("input") ?? []),
+      ];
+      boxes[boxes.indexOf(target) + 1]?.focus();
+    }
     if (event.target !== upload && event.target !== stampUpload) render();
   });
 

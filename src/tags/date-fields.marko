@@ -1,0 +1,87 @@
+export interface Input {
+  /** Base name: the boxes are named `${name}Day`, `${name}Month` and `${name}Year`. */
+  name: string;
+  label: string;
+  /** Initial date as YYYY-MM-DD. */
+  value?: string;
+  required?: boolean;
+  class?: string;
+  /** Show the group only for this document type; src/client/billing-tool.ts toggles it. */
+  only?: "bill" | "receipt";
+}
+
+// Three boxes in Bangladesh's day, month, year order instead of the browser's date picker,
+// whose order follows the browser's locale (mm/dd/yyyy on US English). Validation and
+// moving to the next box are handled by src/client/billing-tool.ts.
+<const/parts=(input.value || "--").split("-")>
+
+<div
+  class=["date-fields", input.class]
+  role="group"
+  aria-labelledby=`${input.name}-label`
+  data-date=input.name
+  data-required=input.required ? "" : undefined
+  data-only=input.only
+  hidden=input.only === "receipt"
+>
+  <span class="date-fields__label" id=`${input.name}-label`>${input.label}</span>
+  <span class="date-fields__boxes">
+    <input
+      class="date-fields__part"
+      name=`${input.name}Day`
+      aria-label="Day"
+      placeholder="DD"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="2"
+      value=parts[2]
+      data-numeric="day"
+    >
+    <span aria-hidden="true">/</span>
+    <input
+      class="date-fields__part"
+      name=`${input.name}Month`
+      aria-label="Month"
+      placeholder="MM"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="2"
+      value=parts[1]
+      data-numeric="month"
+    >
+    <span aria-hidden="true">/</span>
+    <input
+      class="date-fields__part"
+      name=`${input.name}Year`
+      aria-label="Year"
+      placeholder="YYYY"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="4"
+      value=parts[0]
+      data-numeric="year"
+    >
+  </span>
+</div>
+
+<style>
+  .date-fields {
+    display: grid;
+    grid-template-rows: 1fr auto;
+    gap: 4px;
+  }
+  /* The label sits just above the boxes, so a row's boxes line up with its other inputs. */
+  .date-fields__label {
+    align-self: end;
+  }
+  .date-fields__boxes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr) auto minmax(0, 1.6fr);
+    align-items: center;
+    gap: 4px;
+  }
+  .date-fields .date-fields__boxes input.date-fields__part {
+    padding-inline: 4px;
+    text-align: center;
+  }
+</style>
