@@ -9,13 +9,16 @@ once it is signed and carries the organisation's official stamp, which is added 
 ## Live preview
 
 An A4 preview beside the form (below it on narrow screens) updates as details are typed.
+It shows the whole page and scrolls with the page.
 If a field holds an invalid value, the preview is marked as a draft and the print button
 points to that field instead of printing. The tool needs JavaScript; without it the page
 says so.
 
 ## Fields
 
-Only the issue date is required; it defaults to today's date in Bangladesh. Everything
+Only the issue date is required; it defaults to today's date in Bangladesh. Dates are
+entered in three boxes, day, month and year, in that order; a date that doesn't exist (such
+as 31 / 02) is rejected. Everything
 else is optional, so staff can print what they know and complete the rest by hand.
 
 - **Document:** bill or receipt number, issue date, due date (bills), the bill a receipt is

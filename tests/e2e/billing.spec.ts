@@ -20,6 +20,19 @@ async function stubPrint(page: Page) {
   });
 }
 
+/** The day, month and year boxes of a date group, by the group's label. */
+const dateBoxes = (page: Page, label: string) => {
+  const group = page.getByRole("group", { name: label });
+  return [group.getByLabel("Day"), group.getByLabel("Month"), group.getByLabel("Year")] as const;
+};
+
+/** Fill a date group with a DD/MM/YYYY date, or clear it with "". */
+async function fillDate(page: Page, label: string, date: string) {
+  const parts = date ? date.split("/") : ["", "", ""];
+  const boxes = dateBoxes(page, label);
+  for (const [index, box] of boxes.entries()) await box.fill(parts[index] ?? "");
+}
+
 const printCalls = (page: Page) => page.evaluate(() => window.__printCalls ?? 0);
 const printButton = (page: Page) => page.getByRole("button", { name: "Print or save as PDF" });
 
@@ -62,12 +75,86 @@ test.describe("staff billing tool", () => {
   });
 
   test("requires the issue date", async ({ page }) => {
-    await page.getByLabel("Issue date (required)").fill("");
+    await fillDate(page, "Issue date (required)", "");
     await expect(page.locator(".bill-print__draft")).toBeVisible();
 
     await printButton(page).click();
     expect(await printCalls(page)).toBe(0);
-    await expect(page.getByLabel("Issue date (required)")).toBeFocused();
+    await expect(dateBoxes(page, "Issue date (required)")[0]).toBeFocused();
+  });
+
+  test("takes dates as day, month and year in three boxes", async ({ page }) => {
+    const [day, month, year] = dateBoxes(page, "Issue date (required)");
+    // Today's date in Bangladesh, split into the boxes.
+    await expect(day).toHaveValue(/^\d{2}$/);
+    await expect(month).toHaveValue(/^\d{2}$/);
+    await expect(year).toHaveValue(/^\d{4}$/);
+
+    // Typing two digits moves on to the next box; impossible values are blocked.
+    await day.fill("");
+    await month.fill("");
+    await year.fill("");
+    await day.pressSequentially("05");
+    await expect(month).toBeFocused();
+    await page.keyboard.type("13"); // no 13th month: only "1" is accepted
+    await expect(month).toHaveValue("1");
+    await page.keyboard.type("1");
+    await expect(year).toBeFocused();
+    await page.keyboard.type("2027");
+    await expect(page.locator(".bill-print__date")).toHaveText("5 November 2027");
+
+    // A day that the month doesn't have makes the date invalid.
+    await day.fill("31");
+    await month.fill("02");
+    await expect(page.locator(".bill-print__draft")).toBeVisible();
+    expect(await day.evaluate((input: HTMLInputElement) => input.validationMessage)).toMatch(
+      /real date/,
+    );
+  });
+
+  test("inputs in a row line up even when a label wraps", async ({ page }) => {
+    await page.getByLabel("Document type").selectOption("receipt");
+    for (const width of [1100, 1280, 1440, 1869]) {
+      await page.setViewportSize({ width, height: 900 });
+      const misaligned = await page.evaluate(() => {
+        const problems: string[] = [];
+        for (const grid of document.querySelectorAll(".billing-grid")) {
+          const rows = new Map<number, number[]>();
+          for (const cell of grid.children) {
+            const control = cell.matches("button")
+              ? cell
+              : cell.querySelector("input:not([type=file]), select, textarea");
+            if (!control || (cell as HTMLElement).offsetParent === null) continue;
+            const row = Math.round(cell.getBoundingClientRect().top);
+            rows.set(row, [...(rows.get(row) ?? []), control.getBoundingClientRect().bottom]);
+          }
+          for (const bottoms of rows.values()) {
+            if (Math.max(...bottoms) - Math.min(...bottoms) > 1) {
+              problems.push((grid.textContent ?? "").trim().slice(0, 40));
+            }
+          }
+        }
+        return problems;
+      });
+      expect(misaligned, `rows with misaligned inputs at ${width}px`).toEqual([]);
+    }
+  });
+
+  test("shows the whole page in the preview, scrolling with the page", async ({ page }) => {
+    const viewport = page.locator("[data-preview-viewport]");
+    const fits = await viewport.evaluate((el) => el.scrollHeight <= el.clientHeight + 1);
+    expect(fits, "the preview has no scrollbar of its own").toBe(true);
+
+    const before = (await viewport.boundingBox())!.y;
+    await page.mouse.wheel(0, 400);
+    await expect.poll(async () => (await viewport.boundingBox())!.y).toBeLessThan(before - 300);
+  });
+
+  test("the form is about as tall as the preview on a wide screen", async ({ page }) => {
+    await page.setViewportSize({ width: 1869, height: 1000 });
+    const form = (await page.locator("[data-billing-form]").boundingBox())!;
+    const preview = (await page.locator("[data-preview]").boundingBox())!;
+    expect(form.height / preview.height).toBeLessThan(1.2);
   });
 
   test("updates the preview as the details are typed", async ({ page }) => {
@@ -83,7 +170,7 @@ test.describe("staff billing tool", () => {
     await expect(sheet).toContainText("two thousand five hundred one taka only");
     await expect(sheet.locator("tr.is-blank")).toHaveCount(0);
 
-    await page.getByLabel("Due date").fill("2027-01-31");
+    await fillDate(page, "Due date", "31/01/2027");
     await expect(sheet).toContainText("31 January 2027");
 
     await page.getByLabel("Document type").selectOption("receipt");
@@ -194,14 +281,22 @@ test.describe("staff billing tool", () => {
   test("keeps a short document on one A4 page, signed at the bottom", async ({ page }) => {
     await page.getByLabel("Signed by (name)").fill("Rahima Begum");
     await page.emulateMedia({ media: "print" });
+
+    // Measure the print layout once it has settled after switching to print media.
+    const gaps = () =>
+      page.evaluate(() => {
+        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
+        const article = box(".bill-print");
+        return {
+          belowFooter: Math.round(article.bottom - box(".bill-print__footer").bottom),
+          signatureInLastQuarter:
+            box(".bill-print__sign-line").top > article.top + article.height * 0.75,
+        };
+      });
+    await expect.poll(gaps).toEqual({ belowFooter: 0, signatureInLastQuarter: true });
+
     const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
     expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(1);
-
-    const article = (await page.locator(".bill-print").boundingBox())!;
-    const footer = (await page.locator(".bill-print__footer").boundingBox())!;
-    const signature = (await page.locator(".bill-print__sign-line").boundingBox())!;
-    expect(article.y + article.height - (footer.y + footer.height)).toBeLessThan(2);
-    expect(signature.y).toBeGreaterThan(article.y + article.height * 0.75);
     await expect(page.locator(".bill-print__footer")).toContainText("official stamp of Dishari");
   });
 

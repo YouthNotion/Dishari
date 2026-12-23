@@ -50,8 +50,11 @@ for (const width of widths) {
               page.locator(".site-footer__copy"),
               page.locator(".hero__facts div:first-child dt"),
               // The billing tool's issue date defaults to the server's current date.
-              page.locator('[name="issueDate"]'),
+              page.locator('[data-date="issueDate"] input'),
               page.locator(".bill-print__date"),
+              // The logo scaled down inside the billing preview: Chromium's antialiasing of the
+              // scaled bitmap varies by a few pixels between runs. The logo itself is unchanged.
+              page.locator(".bill-print__logo"),
             ],
           });
         });
