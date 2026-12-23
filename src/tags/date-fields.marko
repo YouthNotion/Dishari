@@ -1,3 +1,5 @@
+import content from "../content.json" with { type: "json" };
+
 export interface Input {
   /** Base name: the boxes are named `${name}Day`, `${name}Month` and `${name}Year`. */
   name: string;
@@ -14,6 +16,7 @@ export interface Input {
 // whose order follows the browser's locale (mm/dd/yyyy on US English). Validation and
 // moving to the next box are handled by src/client/billing-tool.ts.
 <const/parts=(input.value || "--").split("-")>
+<const/text=content.pages.billing.form>
 
 <div
   class=["date-fields", input.class]
@@ -29,8 +32,8 @@ export interface Input {
     <input
       class="date-fields__part"
       name=`${input.name}Day`
-      aria-label="Day"
-      placeholder="DD"
+      aria-label=text.day
+      placeholder=text.dayPlaceholder
       inputmode="numeric"
       autocomplete="off"
       maxlength="2"
@@ -41,8 +44,8 @@ export interface Input {
     <input
       class="date-fields__part"
       name=`${input.name}Month`
-      aria-label="Month"
-      placeholder="MM"
+      aria-label=text.month
+      placeholder=text.monthPlaceholder
       inputmode="numeric"
       autocomplete="off"
       maxlength="2"
@@ -53,8 +56,8 @@ export interface Input {
     <input
       class="date-fields__part"
       name=`${input.name}Year`
-      aria-label="Year"
-      placeholder="YYYY"
+      aria-label=text.year
+      placeholder=text.yearPlaceholder
       inputmode="numeric"
       autocomplete="off"
       maxlength="4"

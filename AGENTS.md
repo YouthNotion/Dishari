@@ -56,7 +56,9 @@ must be intended, and its snapshots updated in the same pull request.
   overrides a shared rule on the same element, make it more specific (e.g. `.card.training`) so
   it never depends on file order.
 - CSS colours are defined as `light-dark()` semantic tokens in `public/css/global.css`. Reuse a
-  token or add one; the day/night illustration is the only exception.
+  token or add one. There are two exceptions: the day/night illustration, and the billing
+  document's fixed `--doc-*` tokens, which are the same in both themes because the document is
+  printed on white paper.
 - The compiled `public/js/theme-init.js` must remain synchronous and before the stylesheet so
   the saved theme is applied before first paint. Keep `src/client/site.ts` in agreement with the
   `window.dishariTheme` API.
