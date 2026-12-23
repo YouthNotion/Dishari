@@ -5,8 +5,8 @@
   "scripts": {
     "predev": "npm run build:client",
     "dev": "marko-run dev",
-    "build:client": "node -e \"require('node:fs').rmSync('public/js', { recursive: true, force: true })\" && tsc -p tsconfig.browser.json",
-    "build": "npm run build:client && marko-run build && tsc --noEmit && node scripts/prepare-vercel-output.mjs",
+    "build:client": "node scripts/build-client.mjs",
+    "build": "npm run build:client && marko-run build --output build && tsc --noEmit && node scripts/prepare-vercel-output.mjs",
     "prepreview": "npm run build:client",
     "preview": "marko-run preview",
     "image:generate": "node scripts/make-social-image.mjs",
@@ -14,7 +14,7 @@
     "pretest": "npm run build:client",
     "test": "tsx --test tests/*.test.js",
     "test:e2e": "playwright test",
-    "typecheck": "npm run build:client && marko-run build && tsc --noEmit && tsc -p tsconfig.e2e.json",
+    "typecheck": "npm run build && tsc -p tsconfig.e2e.json",
     "format": "prettier --write \"src/**/*.{ts,marko,json}\" \"public/css/*.css\" \"tests/**/*.{js,ts}\" playwright.config.ts \"scripts/*.mjs\" vercel.json README.md AGENTS.md package.json tsconfig.json tsconfig.browser.json tsconfig.e2e.json .github/workflows/ci.yml"
   },
   "engines": {

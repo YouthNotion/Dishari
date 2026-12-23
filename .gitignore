@@ -1,6 +1,7 @@
 # Node and Marko Run
 node_modules/
 dist/
+build/
 .vercel/
 .marko-run/
 *.log
