@@ -20,7 +20,7 @@ accounts or forms.
   same-origin JavaScript before development and production builds. Browser tests are
   TypeScript; unit tests and build scripts are JavaScript modules.
 - **Secure by default:** same-origin CSP and security headers, no third-party fonts, scripts or
-  CDNs.
+  CDNs. The billing tool's PDF library (pdf-lib) is served from the site itself.
 
 ## Quick start
 
@@ -127,7 +127,8 @@ document's fixed `--doc-*` tokens as the existing exceptions. The logo is the or
 Browser scripts are authored in `src/client/` and compiled into `public/js/` by
 `npm run build:client`. It compiles into a temporary folder and only then replaces the files, so
 a type error leaves the previous scripts in place, and it removes scripts whose source was renamed
-or deleted. The output is not committed: `npm run dev`, `test`, `build`, `preview` and
+or deleted. It also copies pdf-lib's browser build into `public/js/vendor/`, which the billing
+tool loads only when a PDF is saved. The output is not committed: `npm run dev`, `test`, `build`, `preview` and
 `typecheck` all compile it first. The theme bootstrap output must remain synchronous before the stylesheet.
 
 ## Vercel deployment

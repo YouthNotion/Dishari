@@ -2,10 +2,13 @@ import {
   amountInWords,
   documentNumber,
   fill,
+  isPrintable,
   money,
   retypeDocumentNumber,
   type DocumentKind,
 } from "./billing-format.js";
+import { documentHtml, type BillDocument } from "./billing-document.js";
+import { buildPdf, type DocumentColours } from "./billing-pdf.js";
 
 type BillingLine = {
   description: string;
@@ -59,17 +62,8 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
   let hasSignature = false;
   let hasStamp = false;
 
-  const escapeHtml = (value: string) =>
-    value
-      .replaceAll("&", "&amp;")
-      .replaceAll("<", "&lt;")
-      .replaceAll(">", "&gt;")
-      .replaceAll('"', "&quot;")
-      .replaceAll("'", "&#39;");
-
-  /** A line to write on by hand, printed in place of an empty field. */
-  const blank = (block = false) =>
-    `<span class="bill-print__blank${block ? " bill-print__blank--block" : ""}"></span>`;
+  /** The document as last drawn in the preview; Save as PDF draws the same document. */
+  let lastDocument: BillDocument | null = null;
 
   /** Format a date input's YYYY-MM-DD value, or "" when it is empty or partial. */
   const dateLabel = (value: string) => {
@@ -195,13 +189,10 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
     );
   }
 
-  /** The escaped field value, or a blank line to fill in by hand. */
-  const orBlank = (name: string, block = false) => escapeHtml(fieldValue(name)) || blank(block);
-
   const kindOf = (): DocumentKind => (documentType.value === "receipt" ? "receipt" : "bill");
   /** The document number, made when the page opens. It is printed but not edited. */
   let number = documentNumber(kindOf());
-  /** Set once the document has been printed or saved: its number belongs to that copy. */
+  /** Set once the document has been saved as a PDF: its number belongs to that copy. */
   let numberUsed = false;
 
   function updateDocumentType() {
@@ -212,7 +203,7 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
       const hidden = element.dataset.only !== type;
       element.hidden = hidden;
       // Disabled controls are left out of validation, so a stale value in a field of the
-      // other document type cannot block printing.
+      // other document type cannot block saving.
       for (const control of element.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
         "input, textarea, select",
       )) {
@@ -256,6 +247,148 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
     status.textContent = ready ? messages.ready : messages.fixField;
   }
 
+  /** What the document says, from the form's current values. */
+  function buildDocument(values: {
+    isReceipt: boolean;
+    ready: boolean;
+    serviceLines: BillingLine[];
+    subtotalCents: number | null;
+    discountCents: number | null;
+    taxRate: number | null;
+    taxCents: number | null;
+    totalCents: number | null;
+    receivedCents: number | null;
+  }): BillDocument {
+    const { isReceipt, serviceLines, totalCents, receivedCents } = values;
+    const taka = (amount: number | null) =>
+      amount !== null ? `${t.currency} ${money(amount)}` : null;
+    const optional = (label: string, value: string) => (value ? [{ label, value }] : []);
+
+    const summary: BillDocument["summary"] = [];
+    if (values.discountCents || values.taxRate !== null) {
+      summary.push({
+        label: t.subtotal,
+        value: values.subtotalCents !== null ? money(values.subtotalCents) : "",
+      });
+      if (values.discountCents) {
+        summary.push({ label: t.discount, value: `− ${money(values.discountCents)}` });
+      }
+      if (values.taxRate !== null) {
+        summary.push({
+          label: fill(t.tax, { rate: String(values.taxRate) }),
+          value: values.taxCents !== null ? money(values.taxCents) : "",
+        });
+      }
+    }
+    summary.push({
+      label: isReceipt ? t.receiptTotal : t.billTotal,
+      value: taka(totalCents) ?? "",
+      total: true,
+    });
+
+    // A receipt states the amount received in words; a bill states the total due.
+    const wordsCents = isReceipt ? receivedCents : totalCents;
+    const method = fieldValue("paymentMethod");
+    const signer = fieldValue("signerName");
+    const designation = fieldValue("signerDesignation");
+    const extras = [
+      ...(!isReceipt && fieldValue("paymentInstructions")
+        ? [{ title: t.paymentInstructions, text: fieldValue("paymentInstructions") }]
+        : []),
+      ...(fieldValue("notes") ? [{ title: t.notes, text: fieldValue("notes") }] : []),
+    ];
+
+    return {
+      organisation: {
+        name: site.name,
+        description: site.description,
+        address: site.address,
+        contact: fill(t.contact, { phone: site.phone, email: site.email }),
+        footer: [site.website.replace(/^https?:\/\//, ""), site.email, site.phone].join(" · "),
+      },
+      logoAlt: t.logoAlt,
+      title: isReceipt ? t.receiptTitle : t.billTitle,
+      tag: isReceipt ? t.receiptTag : t.billTag,
+      meta: [
+        { label: isReceipt ? t.receiptNumber : t.billNumber, value: number },
+        { label: t.date, value: dateLabel(dateValue("issueDate")) || null, date: true },
+        ...(isReceipt
+          ? optional(t.againstBill, fieldValue("againstBill"))
+          : optional(t.dueDate, dateLabel(dateValue("dueDate")))),
+        ...optional(t.customerReference, fieldValue("customerReference")),
+      ],
+      parties: [
+        {
+          label: isReceipt ? t.receivedFrom : t.billTo,
+          lines: fieldValue("recipient") ? [fieldValue("recipient")] : [],
+        },
+        {
+          label: t.addressContact,
+          lines: ["recipientAddress", "recipientPhone", "recipientEmail"]
+            .map(fieldValue)
+            .filter(Boolean),
+        },
+      ],
+      servicesTitle: t.servicesTitle,
+      columns: {
+        serial: t.serialColumn,
+        description: t.descriptionColumn,
+        quantity: t.quantityColumn,
+        unitPrice: t.unitPriceColumn,
+        amount: t.amountColumn,
+      },
+      rows: serviceLines.map((line, index) => ({
+        serial: String(index + 1),
+        description: line.description,
+        quantity: line.quantity || (line.unitPriceCents !== null ? "1" : ""),
+        unitPrice: line.unitPriceCents !== null ? money(line.unitPriceCents) : "",
+        amount: line.totalCents !== null ? money(line.totalCents) : "",
+      })),
+      blankRows: serviceLines.length ? 0 : blankRows,
+      summary,
+      servicePeriod: fieldValue("servicePeriod")
+        ? { label: t.servicePeriod, value: fieldValue("servicePeriod") }
+        : null,
+      words: {
+        label: isReceipt ? t.receiptWords : t.billWords,
+        value: wordsCents !== null ? amountInWords(wordsCents) : null,
+      },
+      payment: isReceipt
+        ? {
+            title: t.paymentTitle,
+            lines: [
+              { label: t.amountReceived, value: taka(receivedCents) },
+              { label: t.paymentDate, value: dateLabel(dateValue("paymentDate")) || null },
+              { label: t.paymentMethod, value: method || null, methods: t.paymentMethods },
+              { label: t.paymentReference, value: fieldValue("paymentReference") || null },
+              ...optional(t.paymentProvider, fieldValue("paymentProvider")),
+              {
+                label: t.balanceDue,
+                value:
+                  totalCents !== null && receivedCents !== null
+                    ? taka(totalCents - receivedCents)
+                    : null,
+              },
+            ],
+          }
+        : null,
+      extras,
+      // Nothing is printed for a signature or stamp that was not added: staff may sign and
+      // stamp the paper by hand, or not at all.
+      signature:
+        hasSignature || signer || designation
+          ? {
+              label: isReceipt ? t.receiptSignature : t.billSignature,
+              lines: [signer, designation].filter(Boolean),
+              image: hasSignature,
+            }
+          : null,
+      stamp: hasStamp,
+      validity: fill(t.validity, { name: site.name }),
+      draft: values.ready ? null : t.draft,
+    };
+  }
+
   function render() {
     const isReceipt = documentType.value === "receipt";
     const serviceLines = readLines();
@@ -269,6 +402,12 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
 
     for (const input of form!.querySelectorAll<HTMLInputElement>("[data-numeric]")) {
       input.setCustomValidity(numericError(input));
+    }
+    // The PDF's fonts print English and Western European text only.
+    for (const control of form!.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>(
+      "input:not([type=file]):not([data-numeric]), textarea",
+    )) {
+      control.setCustomValidity(isPrintable(control.value) ? "" : messages.englishOnly);
     }
     checkDates();
     if (
@@ -295,149 +434,19 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
     }
     const ready = form!.checkValidity();
 
-    const filledRows = serviceLines.map(
-      (line, index) => `
-      <tr>
-        <td class="bill-print__sl">${index + 1}</td>
-        <td>${escapeHtml(line.description)}</td>
-        <td class="bill-print__qty">${escapeHtml(line.quantity || (line.unitPriceCents !== null ? "1" : ""))}</td>
-        <td class="bill-print__unit">${line.unitPriceCents !== null ? money(line.unitPriceCents) : ""}</td>
-        <td class="bill-print__money">${line.totalCents !== null ? money(line.totalCents) : ""}</td>
-      </tr>`,
-    );
-    const emptyRows = serviceLines.length
-      ? []
-      : Array.from(
-          { length: blankRows },
-          () => `<tr class="is-blank"><td></td><td></td><td></td><td></td><td></td></tr>`,
-        );
-    const summaryRow = (label: string, value: string, className = "bill-print__sub") =>
-      `<tr class="${className}"><td colspan="4" class="bill-print__money">${label}</td><td class="bill-print__money">${value}</td></tr>`;
-    const adjustments =
-      discountCents || hasTax
-        ? [
-            summaryRow(t.subtotal, subtotalCents !== null ? money(subtotalCents) : ""),
-            discountCents ? summaryRow(t.discount, `− ${money(discountCents)}`) : "",
-            hasTax
-              ? summaryRow(
-                  escapeHtml(fill(t.tax, { rate: String(taxRate) })),
-                  taxCents !== null ? money(taxCents) : "",
-                )
-              : "",
-          ].join("")
-        : "";
-    const total = summaryRow(
-      isReceipt ? t.receiptTotal : t.billTotal,
-      totalCents !== null ? `${t.currency} ${money(totalCents)}` : "",
-      "bill-print__total",
-    );
-
-    // A receipt states the amount received in words; a bill states the total due.
-    const wordsCents = isReceipt ? receivedCents : totalCents;
-    const words = wordsCents !== null ? amountInWords(wordsCents) : blank(true);
-
-    const method = fieldValue("paymentMethod");
-    const methods = method
-      ? escapeHtml(method)
-      : `<span class="bill-print__methods">${t.paymentMethods
-          .map((option) => `<span>☐ ${escapeHtml(option)}</span>`)
-          .join("")}</span>`;
-    const balance =
-      totalCents !== null && receivedCents !== null
-        ? `${t.currency} ${money(totalCents - receivedCents)}`
-        : blank();
-    const optional = (label: string, name: string) =>
-      fieldValue(name) ? `<p><b>${label}:</b> ${escapeHtml(fieldValue(name))}</p>` : "";
-
-    const paymentBlock = isReceipt
-      ? `
-      <div class="bill-print__payment">
-        <h3>${t.paymentTitle}</h3>
-        <p><b>${t.amountReceived}:</b> ${receivedCents !== null ? `${t.currency} ${money(receivedCents)}` : blank()}</p>
-        <p><b>${t.paymentDate}:</b> ${escapeHtml(dateLabel(dateValue("paymentDate"))) || blank()}</p>
-        <p><b>${t.paymentMethod}:</b> ${methods}</p>
-        <p><b>${t.paymentReference}:</b> ${orBlank("paymentReference")}</p>
-        ${optional(t.paymentProvider, "paymentProvider")}
-        <p><b>${t.balanceDue}:</b> ${balance}</p>
-      </div>`
-      : fieldValue("paymentInstructions")
-        ? `<div class="bill-print__extra"><h3>${t.paymentInstructions}</h3>${escapeHtml(fieldValue("paymentInstructions"))}</div>`
-        : "";
-    const notes = fieldValue("notes")
-      ? `<div class="bill-print__extra"><h3>${t.notes}</h3>${escapeHtml(fieldValue("notes"))}</div>`
-      : "";
-
-    const metaLine = (label: string, value: string) => `<p><b>${label}</b> ${value}</p>`;
-    const optionalMeta = (label: string, name: string, isDate = false) => {
-      const value = isDate ? dateLabel(dateValue(name)) : fieldValue(name);
-      return value ? metaLine(label, escapeHtml(value)) : "";
-    };
-    const recipientDetails = [
-      escapeHtml(fieldValue("recipientAddress")),
-      escapeHtml(fieldValue("recipientPhone")),
-      escapeHtml(fieldValue("recipientEmail")),
-    ].filter(Boolean);
-    const signer = fieldValue("signerName");
-    const designation = fieldValue("signerDesignation");
-    // Nothing is printed for a signature or stamp that was not added: staff may sign and
-    // stamp the paper by hand, or not at all.
-    const signatureBlock =
-      hasSignature || signer || designation
-        ? `<div>
-            ${hasSignature ? `<canvas class="bill-print__signature" width="${pad!.width}" height="${pad!.height}" data-signature-copy></canvas>` : ""}
-            <div class="bill-print__sign-line">
-              <p><b>${isReceipt ? t.receiptSignature : t.billSignature}</b></p>
-              ${signer ? `<p>${escapeHtml(signer)}</p>` : ""}
-              ${designation ? `<p>${escapeHtml(designation)}</p>` : ""}
-            </div>
-          </div>`
-        : "";
-    const draft = ready ? "" : `<p class="bill-print__draft">${t.draft}</p>`;
-
-    paper!.innerHTML = `
-      <article class="bill-print">
-        ${draft}
-        <div class="bill-print__topline"></div>
-        <header class="bill-print__brand">
-          <img class="bill-print__logo" src="/img/logo.png" alt="${escapeHtml(t.logoAlt)}">
-          <div class="bill-print__org">
-            <h2>${escapeHtml(site.name)}</h2>
-            <div class="bill-print__name">${escapeHtml(site.description)}</div>
-            <div class="bill-print__address">${escapeHtml(site.address)}</div>
-            <div class="bill-print__contact">${escapeHtml(fill(t.contact, { phone: site.phone, email: site.email }))}</div>
-          </div>
-          <div class="bill-print__head">
-            <div class="bill-print__title">${isReceipt ? t.receiptTitle : t.billTitle}</div>
-            <div class="bill-print__tag">${isReceipt ? t.receiptTag : t.billTag}</div>
-            <div class="bill-print__meta">
-              ${metaLine(isReceipt ? t.receiptNumber : t.billNumber, escapeHtml(number))}
-              ${metaLine(t.date, `<span class="bill-print__date">${escapeHtml(dateLabel(dateValue("issueDate"))) || blank()}</span>`)}
-              ${isReceipt ? optionalMeta(t.againstBill, "againstBill") : optionalMeta(t.dueDate, "dueDate", true)}
-              ${optionalMeta(t.customerReference, "customerReference")}
-            </div>
-          </div>
-        </header>
-        <section class="bill-print__parties">
-          <div class="bill-print__field"><div class="bill-print__label">${isReceipt ? t.receivedFrom : t.billTo}</div><div>${orBlank("recipient", true)}</div></div>
-          <div class="bill-print__field"><div class="bill-print__label">${t.addressContact}</div><div>${recipientDetails.length ? recipientDetails.join("<br>") : blank(true)}</div></div>
-        </section>
-        <div class="bill-print__section-title">${t.servicesTitle}</div>
-        <table class="bill-print__table"><thead><tr><th class="bill-print__sl">${t.serialColumn}</th><th>${t.descriptionColumn}</th><th class="bill-print__qty">${t.quantityColumn}</th><th class="bill-print__unit">${t.unitPriceColumn}</th><th class="bill-print__money">${t.amountColumn}</th></tr></thead>
-          <tbody>${filledRows.join("")}${emptyRows.join("")}${adjustments}${total}</tbody>
-        </table>
-        ${fieldValue("servicePeriod") ? `<p class="bill-print__period"><b>${t.servicePeriod}:</b> ${escapeHtml(fieldValue("servicePeriod"))}</p>` : ""}
-        <p class="bill-print__words"><b>${isReceipt ? t.receiptWords : t.billWords}:</b> ${words}</p>
-        ${paymentBlock}
-        ${notes}
-        <div class="bill-print__sign">
-          ${signatureBlock}
-          ${hasStamp ? `<canvas class="bill-print__stamp" width="${stamp.width}" height="${stamp.height}" data-stamp-copy></canvas>` : ""}
-        </div>
-        <footer class="bill-print__footer">
-          <span>${escapeHtml(fill(t.validity, { name: site.name }))}</span>
-          <span>${escapeHtml(site.website.replace(/^https?:\/\//, ""))} · ${escapeHtml(site.email)} · ${escapeHtml(site.phone)}</span>
-        </footer>
-      </article>`;
+    const doc = buildDocument({
+      isReceipt,
+      ready,
+      serviceLines,
+      subtotalCents,
+      discountCents,
+      taxRate: hasTax ? taxRate : null,
+      taxCents,
+      totalCents,
+      receivedCents,
+    });
+    lastDocument = doc;
+    paper!.innerHTML = documentHtml(doc, { signature: pad!, stamp });
     paper!
       .querySelector<HTMLCanvasElement>("[data-signature-copy]")
       ?.getContext("2d")
@@ -450,8 +459,8 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
   }
 
   /**
-   * Redraw after a change made by staff. The first change after printing starts the next
-   * document, so it gets a new number; printing again without changes keeps the number.
+   * Redraw after a change made by staff. The first change after saving starts the next
+   * document, so it gets a new number; saving again without changes keeps the number.
    */
   function update() {
     if (numberUsed) {
@@ -631,29 +640,112 @@ if (root && form && preview && viewport && paper && pad && padContext && text) {
     }
   });
 
-  root.querySelector<HTMLButtonElement>("[data-print]")?.addEventListener("click", () => {
+  // ----- Save as PDF -----
+  const saveButton = root.querySelector<HTMLButtonElement>("[data-save-pdf]");
+  /** The --doc-* colour tokens from public/css/global.css, which the preview also uses. */
+  function documentColours(): DocumentColours {
+    const style = getComputedStyle(document.documentElement);
+    const token = (name: string) => style.getPropertyValue(`--doc-${name}`).trim();
+    return {
+      ink: token("ink"),
+      accent: token("accent"),
+      onAccent: token("on-accent"),
+      heading: token("heading"),
+      organisation: token("organisation"),
+      totalInk: token("total-ink"),
+      totalBg: token("total-bg"),
+      bodySoft: token("body-soft"),
+      meta: token("meta"),
+      muted: token("muted"),
+      tag: token("tag"),
+      period: token("period"),
+      blankLine: token("blank-line"),
+      tableBorder: token("table-border"),
+      fieldBorder: token("field-border"),
+      divider: token("divider"),
+    };
+  }
+  /**
+   * A picture as JPEG on white, for the PDF: much smaller than PNG there, and the logo,
+   * signature and stamp are all printed on white paper.
+   */
+  function jpegBytes(source: HTMLCanvasElement) {
+    const canvas = document.createElement("canvas");
+    canvas.width = source.width;
+    canvas.height = source.height;
+    const context = canvas.getContext("2d")!;
+    context.fillStyle = "#fff";
+    context.fillRect(0, 0, canvas.width, canvas.height);
+    context.drawImage(source, 0, 0);
+    return new Promise<Uint8Array>((resolve, reject) =>
+      canvas.toBlob(
+        async (blob) => {
+          if (blob) resolve(new Uint8Array(await blob.arrayBuffer()));
+          else reject(new Error("The picture could not be read."));
+        },
+        "image/jpeg",
+        0.92,
+      ),
+    );
+  }
+
+  /** The logo at 400px wide: sharp at its 17mm print width, and a small file. */
+  async function logoCanvas() {
+    const picture = await createImageBitmap(await (await fetch("/img/logo.png")).blob());
+    const canvas = document.createElement("canvas");
+    canvas.width = Math.min(400, picture.width);
+    canvas.height = Math.round((picture.height / picture.width) * canvas.width);
+    canvas.getContext("2d")?.drawImage(picture, 0, 0, canvas.width, canvas.height);
+    picture.close();
+    return canvas;
+  }
+
+  saveButton?.addEventListener("click", async () => {
     render();
     // Shows the browser's message on the first invalid field and moves focus to it.
-    if (!form.reportValidity()) {
+    if (!form.reportValidity() || !lastDocument) {
       if (status) status.textContent = messages.fixField;
       wasReady = undefined;
       return;
     }
-    numberUsed = true;
-    if (status) status.textContent = fill(messages.numberUsed, { number });
+    const doc = lastDocument;
+    const fileNumber = number;
+    saveButton.disabled = true;
+    if (status) status.textContent = messages.saving;
     wasReady = undefined;
-    window.print();
-  });
-
-  // Browsers name a PDF saved from the print dialog after the page title, so the saved file
-  // is named after the document number, such as DSH-B-20261223-142530.pdf. This also covers
-  // printing with Ctrl+P.
-  const pageTitle = document.title;
-  window.addEventListener("beforeprint", () => {
-    document.title = number;
-  });
-  window.addEventListener("afterprint", () => {
-    document.title = pageTitle;
+    try {
+      // Same-origin copy of pdf-lib, made by scripts/build-client.mjs; loaded on first use.
+      const libraryUrl = "/js/vendor/pdf-lib.esm.min.js";
+      const lib = (await import(libraryUrl)) as typeof import("pdf-lib");
+      const logo = await jpegBytes(await logoCanvas());
+      const bytes = await buildPdf(lib, doc, {
+        colours: documentColours(),
+        images: {
+          logo,
+          signature: doc.signature?.image ? await jpegBytes(pad) : null,
+          stamp: doc.stamp ? await jpegBytes(stamp) : null,
+        },
+        number: fileNumber,
+        pageLabel: t.page,
+        continued: t.continued,
+      });
+      const url = URL.createObjectURL(
+        new Blob([bytes as Uint8Array<ArrayBuffer>], { type: "application/pdf" }),
+      );
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `${fileNumber}.pdf`;
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000);
+      // The number now belongs to this copy; the next change starts a new document.
+      numberUsed = true;
+      if (status) status.textContent = fill(messages.numberUsed, { number: fileNumber });
+    } catch (error) {
+      console.error(error);
+      if (status) status.textContent = messages.saveFailed;
+    } finally {
+      saveButton.disabled = false;
+    }
   });
 
   updateDocumentType();

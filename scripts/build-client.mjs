@@ -5,7 +5,15 @@
 // serving it, and a type error leaves the previous scripts in place instead of none.
 
 import { execFileSync } from "node:child_process";
-import { existsSync, mkdirSync, readdirSync, renameSync, rmSync, statSync } from "node:fs";
+import {
+  copyFileSync,
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  renameSync,
+  rmSync,
+  statSync,
+} from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 
@@ -24,6 +32,19 @@ try {
   rmSync(tempDir, { recursive: true, force: true });
   console.error(`Browser TypeScript failed to compile; ${outDir} was left unchanged.`);
   process.exit(1);
+}
+
+// Libraries served from the site itself (the CSP allows only same-origin scripts), copied
+// into the same folder so they are swapped in with the compiled scripts.
+const vendor = [["pdf-lib/dist/pdf-lib.esm.min.js", "pdf-lib.esm.min.js"]];
+const require = createRequire(import.meta.url);
+mkdirSync(join(tempDir, "vendor"), { recursive: true });
+for (const [source, name] of vendor) {
+  const packageDir = dirname(require.resolve(`${source.split("/")[0]}/package.json`));
+  copyFileSync(
+    join(packageDir, source.split("/").slice(1).join("/")),
+    join(tempDir, "vendor", name),
+  );
 }
 
 mkdirSync(outDir, { recursive: true });
