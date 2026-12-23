@@ -40,3 +40,12 @@ test("the violation check detects a blocked inline script (positive control)", a
   await expect.poll(violations).not.toEqual([]);
   expect(await page.evaluate(() => "__inlineRan" in window)).toBe(false);
 });
+
+test("the staff billing route renders directly without authentication and sets noindex", async ({
+  page,
+}) => {
+  const response = await page.goto("/staff/billing");
+  expect(response?.status()).toBe(200);
+  await expect(page.getByRole("heading", { name: "Service bill and receipt" })).toBeVisible();
+  await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", "noindex, nofollow");
+});
