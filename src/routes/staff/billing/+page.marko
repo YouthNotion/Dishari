@@ -1,0 +1,845 @@
+import content from "../../../content.json" with { type: "json" };
+import { dhakaDateInput } from "../../../lib/date.ts";
+
+<const/today=dhakaDateInput()>
+
+<section
+  class="section billing-page"
+  aria-labelledby="billing-title"
+  data-billing-tool
+  data-org-name=content.site.name
+  data-org-tagline=content.site.tagline
+  data-org-address=content.site.address
+  data-org-phone=content.site.phone
+  data-org-email=content.site.email
+  data-org-website=content.site.siteUrl
+>
+  <div class="container billing-tool">
+    <p class="eyebrow">Staff tool</p>
+    <h1 id="billing-title" class="section__title">Service bill and receipt</h1>
+    <p class="lead">
+      Fill in whatever you know; every field except the issue date is optional. Anything left empty
+      prints as a blank line to complete by hand. The preview updates as you type.
+    </p>
+    <noscript>
+      <p class="billing-noscript">
+        This tool needs JavaScript to build the preview and print the document. Turn on JavaScript
+        in your browser and reload the page.
+      </p>
+    </noscript>
+
+    <div class="billing-workspace">
+      <form class="card billing-form" data-billing-form aria-label="Bill details">
+        <fieldset class="billing-group">
+          <legend>Document</legend>
+          <div class="billing-grid">
+            <label>
+              <span>Document type</span>
+              <select name="documentType" data-document-type>
+                <option value="bill">Service bill</option>
+                <option value="receipt">Payment receipt</option>
+              </select>
+            </label>
+            <label>
+              <span data-only="bill">Bill number</span>
+              <span data-only="receipt" hidden>Receipt number</span>
+              <input name="reference" maxlength="40" autocomplete="off">
+            </label>
+            <label>
+              <span>Issue date (required)</span>
+              <input name="issueDate" type="date" required value=today>
+            </label>
+            <label data-only="bill">
+              <span>Due date</span>
+              <input name="dueDate" type="date">
+            </label>
+            <label data-only="receipt" hidden>
+              <span>Against bill number</span>
+              <input name="againstBill" maxlength="40" autocomplete="off">
+            </label>
+            <label>
+              <span>Customer reference or order number</span>
+              <input name="customerReference" maxlength="60" autocomplete="off">
+            </label>
+            <label>
+              <span>Service period</span>
+              <input name="servicePeriod" maxlength="80" placeholder="e.g. January–March 2027">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="billing-group">
+          <legend>
+            <span data-only="bill">Bill to</span>
+            <span data-only="receipt" hidden>Received from</span>
+          </legend>
+          <div class="billing-grid">
+            <label class="billing-grid__wide">
+              <span>Name or organisation</span>
+              <input name="recipient" maxlength="120" autocomplete="off">
+            </label>
+            <label class="billing-grid__wide">
+              <span>Address</span>
+              <textarea name="recipientAddress" rows="2" maxlength="240"/>
+            </label>
+            <label>
+              <span>Phone</span>
+              <input name="recipientPhone" type="tel" maxlength="40" autocomplete="off">
+            </label>
+            <label>
+              <span>Email</span>
+              <input name="recipientEmail" type="email" maxlength="120" autocomplete="off">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="billing-group" data-lines>
+          <legend>Services</legend>
+          <div class="billing-line" data-line>
+            <label>
+              <span>Description</span>
+              <input name="description" maxlength="160">
+            </label>
+            <label>
+              <span>Qty</span>
+              <input
+                name="quantity"
+                inputmode="numeric"
+                autocomplete="off"
+                placeholder="1"
+                data-numeric="count"
+              >
+            </label>
+            <label>
+              <span>Unit price (BDT)</span>
+              <input
+                name="unitPrice"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0.00"
+                data-numeric="money"
+              >
+            </label>
+            <button
+              class="btn btn--outline billing-remove"
+              type="button"
+              data-remove-line
+              aria-label="Remove service line"
+              disabled
+            >
+              Remove
+            </button>
+          </div>
+        </fieldset>
+        <button class="btn btn--outline" type="button" data-add-line>Add service line</button>
+        <div class="billing-grid">
+          <label>
+            <span>Discount (BDT)</span>
+            <input
+              name="discount"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="0.00"
+              data-numeric="money"
+            >
+          </label>
+          <label>
+            <span>VAT or tax rate</span>
+            <span class="billing-affix">
+              <input
+                name="taxRate"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0"
+                data-numeric="percent"
+              >
+              <span aria-hidden="true">%</span>
+            </span>
+          </label>
+        </div>
+
+        <fieldset class="billing-group" data-only="receipt" hidden>
+          <legend>Payment received</legend>
+          <div class="billing-grid">
+            <label>
+              <span>Amount received (BDT)</span>
+              <input
+                name="amountReceived"
+                inputmode="decimal"
+                autocomplete="off"
+                placeholder="0.00"
+                data-numeric="money"
+              >
+            </label>
+            <label>
+              <span>Payment date</span>
+              <input name="paymentDate" type="date">
+            </label>
+            <label>
+              <span>Payment method</span>
+              <select name="paymentMethod">
+                <option value="">Not chosen (tick by hand)</option>
+                <option>Cash</option>
+                <option>Bank transfer</option>
+                <option>Mobile financial service</option>
+                <option>Cheque</option>
+                <option>Other</option>
+              </select>
+            </label>
+            <label>
+              <span>Cheque, transaction or reference number</span>
+              <input name="paymentReference" maxlength="80" autocomplete="off">
+            </label>
+            <label class="billing-grid__wide">
+              <span>Bank or mobile financial service</span>
+              <input name="paymentProvider" maxlength="80" autocomplete="off">
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset class="billing-group" data-only="bill">
+          <legend>Payment instructions</legend>
+          <label>
+            <span>How to pay, such as a bank account or mobile wallet number</span>
+            <textarea name="paymentInstructions" rows="2" maxlength="300"/>
+          </label>
+        </fieldset>
+
+        <fieldset class="billing-group">
+          <legend>Notes</legend>
+          <label>
+            <span>Terms or other notes to print</span>
+            <textarea name="notes" rows="2" maxlength="400"/>
+          </label>
+        </fieldset>
+
+        <fieldset class="billing-group">
+          <legend>Signature and stamp</legend>
+          <div class="billing-grid">
+            <label>
+              <span>Signed by (name)</span>
+              <input name="signerName" maxlength="80" autocomplete="off">
+            </label>
+            <label>
+              <span>Designation</span>
+              <input name="signerDesignation" maxlength="80" autocomplete="off">
+            </label>
+          </div>
+          <p class="billing-hint" id="signature-hint">
+            Draw a signature with a mouse, finger or stylus, or upload a picture of one. Leave these
+            empty to sign and stamp the printed copy by hand; nothing is printed in their place.
+          </p>
+          <canvas
+            class="billing-signature"
+            data-signature-pad
+            width="600"
+            height="200"
+            role="img"
+            aria-label="Signature drawing area"
+            aria-describedby="signature-hint"
+          />
+          <div class="billing-signature__actions">
+            <button class="btn btn--outline" type="button" data-signature-upload-button>
+              Upload signature image
+            </button>
+            <input
+              class="visually-hidden"
+              type="file"
+              accept="image/png, image/jpeg, image/webp"
+              tabindex="-1"
+              aria-hidden="true"
+              data-signature-upload
+            >
+            <button class="btn btn--outline" type="button" data-signature-clear>
+              Clear signature
+            </button>
+          </div>
+          <div class="billing-signature__actions">
+            <button class="btn btn--outline" type="button" data-stamp-upload-button>
+              Upload stamp image
+            </button>
+            <input
+              class="visually-hidden"
+              type="file"
+              accept="image/png, image/jpeg, image/webp"
+              tabindex="-1"
+              aria-hidden="true"
+              data-stamp-upload
+            >
+            <button class="btn btn--outline" type="button" data-stamp-clear hidden>
+              Remove stamp
+            </button>
+          </div>
+        </fieldset>
+
+        <p class="billing-note">
+          Details stay in this browser and are not saved by the website. Use your browser’s Save as
+          PDF option in the print dialog to keep a copy.
+        </p>
+        <p class="billing-status" data-billing-status role="status"/>
+      </form>
+
+      <section class="billing-preview" data-preview hidden aria-labelledby="preview-title">
+        <div class="billing-preview__toolbar">
+          <h2 id="preview-title">Live preview</h2>
+          <button class="btn btn--primary" type="button" data-print>Print or save as PDF</button>
+        </div>
+        <div class="billing-preview__viewport" data-preview-viewport>
+          <div class="bill-paper" data-document data-print-preview/>
+        </div>
+      </section>
+    </div>
+  </div>
+</section>
+
+<html-script src="/js/billing-tool.js" defer/>
+
+<style>
+  /* A work tool, not a content page: less padding than other sections, and the full
+     window width for the form and the preview. */
+  .section.billing-page {
+    padding-block: 20px 40px;
+  }
+  .container.billing-tool,
+  body:has([data-billing-tool]) > .site-header .container,
+  body:has([data-billing-tool]) > .site-footer .container {
+    max-width: 1680px;
+  }
+  .container.billing-tool > .eyebrow {
+    margin-bottom: 4px;
+  }
+  .container.billing-tool > .section__title {
+    margin: 0 0 6px;
+  }
+  .container.billing-tool > .lead {
+    margin: 0 0 18px;
+    font-size: 1rem;
+  }
+  .billing-noscript {
+    padding: 14px 16px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--tint);
+    color: var(--ink);
+  }
+  /* Form and live preview side by side once there is room for both; the preview only
+     appears when JavaScript runs, so without it the form keeps the full width. */
+  @media (min-width: 1100px) {
+    .billing-workspace:has(> .billing-preview:not([hidden])) {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 20px;
+      align-items: start;
+    }
+    .billing-workspace > .billing-preview {
+      position: sticky;
+      top: 96px;
+      margin-top: 0;
+    }
+    /* Keep the sticky preview within the window; a tall sheet scrolls inside its frame. */
+    .billing-workspace > .billing-preview .billing-preview__viewport {
+      max-height: calc(100dvh - 160px);
+      overflow-y: auto;
+      /* Reserve the scrollbar's room so its appearing cannot change the width, rescale the
+         sheet, change its height and toggle the scrollbar again. */
+      scrollbar-gutter: stable;
+    }
+  }
+  .card.billing-form {
+    display: grid;
+    gap: 14px;
+    padding: 18px;
+    /* Field layouts follow the form's own width, which differs with and without the
+       preview beside it. */
+    container-type: inline-size;
+  }
+  .billing-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px 12px;
+  }
+  .billing-form label {
+    display: grid;
+    align-content: start;
+    gap: 4px;
+    color: var(--ink-muted);
+    font-size: 0.9rem;
+    font-weight: 650;
+  }
+  /* Not the visually hidden file input: these sizes would undo .visually-hidden. */
+  .billing-form input:not(.visually-hidden),
+  .billing-form select,
+  .billing-form textarea {
+    width: 100%;
+    min-height: 38px;
+    padding: 7px 10px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font: inherit;
+  }
+  .billing-form textarea {
+    resize: vertical;
+  }
+  /* A unit shown inside the field, after the number. */
+  .billing-affix {
+    position: relative;
+    display: block;
+  }
+  .billing-form .billing-affix input {
+    padding-right: 30px;
+  }
+  .billing-affix > span {
+    position: absolute;
+    top: 50%;
+    right: 11px;
+    color: var(--ink-muted);
+    transform: translateY(-50%);
+    pointer-events: none;
+  }
+  /* Fields for the other document type are hidden; this must beat the label's display. */
+  .billing-form [hidden] {
+    display: none !important;
+  }
+  .billing-grid__wide {
+    grid-column: 1 / -1;
+  }
+  .billing-group {
+    display: grid;
+    gap: 10px;
+    min-width: 0;
+    margin: 0;
+    padding: 8px 12px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+  }
+  .billing-group legend {
+    padding: 0 7px;
+    color: var(--heading);
+    font-weight: 750;
+  }
+  .billing-hint {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.85rem;
+  }
+  /* The pad is a piece of paper: fixed white like the preview sheet, in both themes. */
+  .billing-signature {
+    display: block;
+    width: 100%;
+    max-width: 420px;
+    aspect-ratio: 3 / 1;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius-sm);
+    background: #fff;
+    cursor: crosshair;
+    touch-action: none;
+  }
+  .billing-signature__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .billing-line {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 140px auto;
+    gap: 10px;
+    align-items: end;
+  }
+  .billing-line + .billing-line {
+    padding-top: 10px;
+    border-top: 1px solid var(--line);
+  }
+  .billing-remove {
+    padding-inline: 14px;
+  }
+  .billing-note {
+    margin: 0;
+    color: var(--ink-muted);
+    font-size: 0.83rem;
+  }
+  .billing-status {
+    margin: 0;
+    color: var(--accent);
+    font-size: 0.9rem;
+  }
+  .billing-preview {
+    margin-top: 20px;
+  }
+  .billing-preview__toolbar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px 16px;
+    margin-bottom: 8px;
+  }
+  .billing-preview__toolbar h2 {
+    margin: 0;
+    font-size: 1.25rem;
+  }
+  .billing-preview__viewport {
+    padding: 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--tint);
+    overflow-x: hidden;
+  }
+  /* An A4 sheet with print margins. src/client/billing-tool.ts scales it down with zoom to
+     fit the viewport, so the preview keeps the printed page's proportions and line breaks. */
+  .bill-paper {
+    box-sizing: border-box;
+    width: 210mm;
+    min-height: 297mm;
+    padding: 12mm;
+    background: #fff;
+    color: #20342a;
+    box-shadow: var(--shadow);
+  }
+  /* At least one A4 page of content (297mm less the 12mm margins, with 1mm to spare so
+     rounding never spills onto a second page), so the signature, stamp and footer sit at
+     the bottom of the page. */
+  .bill-print {
+    display: flex;
+    flex-direction: column;
+    min-height: 272mm;
+    color: #20342a;
+    font:
+      10pt/1.35 Arial,
+      Helvetica,
+      sans-serif;
+  }
+  .bill-print__draft {
+    margin: 0 0 12px;
+    padding: 6px 9px;
+    border: 1px dashed #b45309;
+    color: #92400e;
+    font-size: 9pt;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+  .bill-print__topline {
+    height: 5px;
+    margin-bottom: 14px;
+    background: #087d46;
+  }
+  .bill-print__brand {
+    display: flex;
+    align-items: center;
+    gap: 13px;
+    padding-bottom: 10px;
+    border-bottom: 2px solid #087d46;
+  }
+  .bill-print__logo {
+    width: 66px;
+    height: auto;
+  }
+  .bill-print__org {
+    flex: 1;
+  }
+  .bill-print__org h2 {
+    margin: 0 0 2px;
+    color: #087d46;
+    font-size: 21pt;
+    letter-spacing: 0.8px;
+  }
+  .bill-print__name {
+    color: #264638;
+    font-size: 9.5pt;
+    font-weight: 700;
+  }
+  .bill-print__address,
+  .bill-print__contact {
+    margin-top: 3px;
+    color: #5c6f64;
+    font-size: 7.7pt;
+  }
+  .bill-print__head {
+    min-width: 140px;
+    text-align: right;
+  }
+  .bill-print__title {
+    color: #183d2b;
+    font-size: 19pt;
+    font-weight: 700;
+  }
+  .bill-print__tag {
+    margin-top: 2px;
+    color: #718078;
+    font-size: 8pt;
+    letter-spacing: 0.7px;
+  }
+  .bill-print__meta {
+    margin-top: 7px;
+    color: #506259;
+    font-size: 8.2pt;
+  }
+  .bill-print__meta p {
+    margin: 3px 0;
+  }
+  .bill-print__parties {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .bill-print__field {
+    min-height: 54px;
+    padding: 7px 9px;
+    border: 1px solid #c8d6ce;
+    border-radius: 3px;
+  }
+  .bill-print__label {
+    margin-bottom: 6px;
+    color: #087d46;
+    font-size: 7.5pt;
+    font-weight: 700;
+    letter-spacing: 0.7px;
+    text-transform: uppercase;
+  }
+  /* An empty field: a line to write on by hand. */
+  .bill-print__blank {
+    display: inline-block;
+    min-width: 42mm;
+    height: 1.15em;
+    border-bottom: 1px solid #9fb3a7;
+    vertical-align: bottom;
+  }
+  .bill-print__blank--block {
+    display: block;
+    width: 100%;
+    margin-top: 8px;
+  }
+  .bill-print__section-title {
+    margin: 14px 0 7px;
+    color: #087d46;
+    font-size: 10.5pt;
+    font-weight: 700;
+  }
+  .bill-print__table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  .bill-print__table th {
+    padding: 8px 9px;
+    background: #087d46;
+    color: white;
+    font-size: 9pt;
+    text-align: left;
+  }
+  .bill-print__table td {
+    padding: 9px;
+    border: 1px solid #c5d3cb;
+    vertical-align: top;
+  }
+  .bill-print__qty {
+    width: 8%;
+    text-align: center;
+  }
+  .bill-print__money {
+    width: 19%;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bill-print__period {
+    margin-top: 6px;
+    color: #748179;
+    font-size: 8pt;
+  }
+  .bill-print__total td {
+    padding: 10px 9px;
+    background: #edf5ef;
+    color: #193f2b;
+    font-weight: 700;
+  }
+  .bill-print__words {
+    margin: 8px 0 0;
+    color: #42564b;
+    font-size: 9pt;
+  }
+  .bill-print__payment {
+    margin-top: 14px;
+    padding-top: 9px;
+    border-top: 1px solid #d5dfd9;
+  }
+  .bill-print__payment h3 {
+    margin: 0 0 5px;
+    color: #087d46;
+    font-size: 9pt;
+  }
+  .bill-print__payment-line {
+    min-height: 20px;
+    border-bottom: 1px solid #c8d6ce;
+  }
+  .bill-print__payment p,
+  .bill-print__extra p {
+    margin: 4px 0;
+  }
+  .bill-print__methods span + span {
+    margin-left: 14px;
+  }
+  .bill-print__extra {
+    margin-top: 12px;
+    font-size: 8.5pt;
+    white-space: pre-line;
+  }
+  .bill-print__extra h3 {
+    margin: 0 0 3px;
+    color: #087d46;
+    font-size: 9pt;
+    white-space: normal;
+  }
+  .bill-print__sl {
+    width: 7%;
+    text-align: center;
+  }
+  .bill-print__unit {
+    width: 17%;
+    text-align: right;
+    white-space: nowrap;
+  }
+  .bill-print__table tr.is-blank td {
+    height: 24px;
+  }
+  .bill-print__sub td {
+    padding: 6px 9px;
+    color: #42564b;
+  }
+  /* Only what was added: a signature (with the signer's details) and an uploaded stamp.
+     With neither, nothing is printed, leaving room to sign and stamp by hand. */
+  .bill-print__sign {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 24px;
+    min-height: 34mm;
+    margin-top: auto;
+    padding-top: 20px;
+    break-inside: avoid;
+  }
+  .bill-print__signature {
+    display: block;
+    width: 54mm;
+    height: auto;
+    margin-bottom: 2px;
+  }
+  .bill-print__sign-line {
+    width: 64mm;
+    padding-top: 4px;
+    border-top: 1px solid #20342a;
+    font-size: 8.5pt;
+  }
+  .bill-print__sign-line p {
+    margin: 1px 0;
+  }
+  .bill-print__stamp {
+    display: block;
+    max-width: 40mm;
+    max-height: 34mm;
+    margin-left: auto;
+  }
+  .bill-print__footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 2px 16px;
+    margin-top: 12px;
+    padding-top: 6px;
+    border-top: 2px solid #087d46;
+    color: #5c6f64;
+    font-size: 7.5pt;
+    break-inside: avoid;
+  }
+  @container (max-width: 560px) {
+    .billing-line {
+      grid-template-columns: minmax(0, 1fr) 1fr;
+    }
+    .billing-line label:first-child {
+      grid-column: 1 / -1;
+    }
+    .billing-remove {
+      justify-self: start;
+    }
+  }
+  @container (min-width: 680px) {
+    .billing-grid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @container (max-width: 460px) {
+    .billing-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 520px) {
+    .billing-preview__viewport {
+      padding: 8px;
+    }
+  }
+  @page {
+    size: A4;
+    margin: 12mm;
+  }
+  @media print {
+    body:has([data-billing-tool]) > .site-header,
+    body:has([data-billing-tool]) > .site-footer,
+    body:has([data-billing-tool]) > .skip-link,
+    .billing-form,
+    .billing-preview__toolbar,
+    .billing-tool > .eyebrow,
+    .billing-tool > h1,
+    .billing-tool > .lead {
+      display: none !important;
+    }
+    .billing-workspace,
+    .billing-preview {
+      display: block !important;
+      position: static !important;
+      max-height: none !important;
+      margin: 0;
+      overflow: visible !important;
+    }
+    .billing-preview__viewport {
+      max-height: none !important;
+      padding: 0;
+      border: 0;
+      background: none;
+      overflow: visible !important;
+    }
+    /* @page supplies the margins; undo the on-screen sheet and its scaling. */
+    .bill-paper {
+      width: auto;
+      min-height: 0;
+      padding: 0;
+      box-shadow: none;
+      zoom: 1 !important;
+    }
+    .bill-print__brand,
+    .bill-print__field,
+    .bill-print__table th,
+    .bill-print__table td,
+    .bill-print__total td,
+    .bill-print__payment,
+    .bill-print__payment-line {
+      print-color-adjust: exact;
+      -webkit-print-color-adjust: exact;
+    }
+    body:has([data-billing-tool]) {
+      display: block;
+      min-height: auto;
+      background: #fff;
+      color: #20342a;
+    }
+    body:has([data-billing-tool]) > main,
+    body:has([data-billing-tool]) .section.billing-page {
+      margin: 0;
+      padding: 0;
+    }
+    .container.billing-tool {
+      max-width: none;
+      padding: 0;
+    }
+  }
+</style>

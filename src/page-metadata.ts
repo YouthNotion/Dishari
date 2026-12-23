@@ -8,6 +8,7 @@ export interface PageMetadata {
   description?: string;
   canonicalUrl?: string;
   ogUrl?: string;
+  noindex?: boolean;
 }
 
 export function getPageMetadata(route: string | undefined, meta: PageMetadata) {
@@ -27,5 +28,6 @@ export function getPageMetadata(route: string | undefined, meta: PageMetadata) {
     description: meta.description ?? content.site.summary,
     canonicalUrl: meta.canonicalUrl,
     ogUrl: meta.ogUrl,
+    noindex: meta.noindex ?? false,
   };
 }
