@@ -2,100 +2,84 @@ import content from "../../../content.json" with { type: "json" };
 import { dhakaDateInput } from "../../../lib/date.ts";
 
 <const/today=dhakaDateInput()>
+<const/text=content.pages.billing>
+<const/f=text.form>
+<const/site=content.site>
 
-<section
-  class="section billing-page"
-  aria-labelledby="billing-title"
-  data-billing-tool
-  data-org-name=content.site.name
-  data-org-tagline=content.site.tagline
-  data-org-address=content.site.address
-  data-org-phone=content.site.phone
-  data-org-email=content.site.email
-  data-org-website=content.site.siteUrl
->
+<section class="section billing-page" aria-labelledby="billing-title" data-billing-tool>
   <div class="container billing-tool">
-    <p class="eyebrow">Staff tool</p>
-    <h1 id="billing-title" class="section__title">Service bill and receipt</h1>
-    <p class="lead">
-      Fill in whatever you know; every field except the issue date is optional. Anything left empty
-      prints as a blank line to complete by hand. The preview updates as you type.
-    </p>
+    <p class="eyebrow">${text.eyebrow}</p>
+    <h1 id="billing-title" class="section__title">${text.title}</h1>
+    <p class="lead">${text.lead}</p>
     <noscript>
-      <p class="billing-noscript">
-        This tool needs JavaScript to build the preview and print the document. Turn on JavaScript
-        in your browser and reload the page.
-      </p>
+      <p class="billing-noscript">${text.noscript}</p>
     </noscript>
 
     <div class="billing-workspace">
-      <form class="card billing-form" data-billing-form aria-label="Bill details">
+      <form class="card billing-form" data-billing-form aria-label=text.formLabel>
         <fieldset class="billing-group">
-          <legend>Document</legend>
+          <legend>${f.documentLegend}</legend>
           <div class="billing-grid">
             <label>
-              <span>Document type</span>
+              <span>${f.documentType}</span>
               <select name="documentType" data-document-type>
-                <option value="bill">Service bill</option>
-                <option value="receipt">Payment receipt</option>
+                <option value="bill">${f.typeBill}</option>
+                <option value="receipt">${f.typeReceipt}</option>
               </select>
             </label>
-            <label>
-              <span data-only="bill">Bill number</span>
-              <span data-only="receipt" hidden>Receipt number</span>
-              <input name="reference" maxlength="40" autocomplete="off">
-            </label>
-            <date-fields name="issueDate" label="Issue date (required)" value=today required/>
-            <date-fields name="dueDate" label="Due date" only="bill"/>
+            <date-fields name="issueDate" label=f.issueDate value=today required/>
+            <date-fields name="dueDate" label=f.dueDate only="bill"/>
             <label data-only="receipt" hidden>
-              <span>Against bill number</span>
+              <span>${f.againstBill}</span>
               <input name="againstBill" maxlength="40" autocomplete="off">
-            </label>
-            <label>
-              <span>Customer reference or order number</span>
-              <input name="customerReference" maxlength="60" autocomplete="off">
-            </label>
-            <label>
-              <span>Service period</span>
-              <input name="servicePeriod" maxlength="80" placeholder="e.g. Jan–Mar 2027">
-            </label>
+            </label><!-- The last row's two fields share its whole width. -->
+            <div class="billing-grid billing-grid--pair billing-grid__full">
+              <label>
+                <span>${f.customerReference}</span>
+                <input name="customerReference" maxlength="60" autocomplete="off">
+              </label>
+              <label>
+                <span>${f.servicePeriod}</span>
+                <input name="servicePeriod" maxlength="80" placeholder=f.servicePeriodPlaceholder>
+              </label>
+            </div>
           </div>
         </fieldset>
 
         <fieldset class="billing-group">
           <legend>
-            <span data-only="bill">Bill to</span>
-            <span data-only="receipt" hidden>Received from</span>
+            <span data-only="bill">${f.billToLegend}</span>
+            <span data-only="receipt" hidden>${f.receivedFromLegend}</span>
           </legend>
           <div class="billing-grid">
             <label class="billing-grid__span2">
-              <span>Name or organisation</span>
+              <span>${f.recipient}</span>
               <input name="recipient" maxlength="120" autocomplete="off">
             </label>
             <label>
-              <span>Phone</span>
+              <span>${f.recipientPhone}</span>
               <input name="recipientPhone" type="tel" maxlength="40" autocomplete="off">
             </label>
             <label class="billing-grid__span2">
-              <span>Address</span>
+              <span>${f.recipientAddress}</span>
               <input name="recipientAddress" maxlength="240" autocomplete="off">
             </label>
             <label>
-              <span>Email</span>
+              <span>${f.recipientEmail}</span>
               <input name="recipientEmail" type="email" maxlength="120" autocomplete="off">
             </label>
           </div>
         </fieldset>
 
         <fieldset class="billing-group" data-lines>
-          <legend>Services</legend>
+          <legend>${f.servicesLegend}</legend>
           <div class="billing-line" data-line>
             <label>
-              <span>Description</span>
+              <span>${f.description}</span>
               <input name="description" maxlength="160">
             </label>
             <label>
-              <span>Qty</span>
+              <span>${f.quantity}</span>
               <input
                 name="quantity"
                 inputmode="numeric"
@@ -105,7 +89,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               >
             </label>
             <label>
-              <span>Unit price (BDT)</span>
+              <span>${f.unitPrice}</span>
               <input
                 name="unitPrice"
                 inputmode="decimal"
@@ -118,19 +102,19 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               class="btn btn--outline billing-remove"
               type="button"
               data-remove-line
-              aria-label="Remove service line"
+              aria-label=f.removeLineLabel
               disabled
             >
-              Remove
+              ${f.removeLine}
             </button>
           </div>
         </fieldset>
         <div class="billing-grid">
           <button class="btn btn--outline billing-add" type="button" data-add-line>
-            Add service line
+            ${f.addLine}
           </button>
           <label>
-            <span>Discount (BDT)</span>
+            <span>${f.discount}</span>
             <input
               name="discount"
               inputmode="decimal"
@@ -140,7 +124,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
             >
           </label>
           <label>
-            <span>VAT or tax rate</span>
+            <span>${f.taxRate}</span>
             <span class="billing-affix">
               <input
                 name="taxRate"
@@ -155,10 +139,10 @@ import { dhakaDateInput } from "../../../lib/date.ts";
         </div>
 
         <fieldset class="billing-group" data-only="receipt" hidden>
-          <legend>Payment received</legend>
+          <legend>${f.paymentLegend}</legend>
           <div class="billing-grid">
             <label>
-              <span>Amount received (BDT)</span>
+              <span>${f.amountReceived}</span>
               <input
                 name="amountReceived"
                 inputmode="decimal"
@@ -167,24 +151,22 @@ import { dhakaDateInput } from "../../../lib/date.ts";
                 data-numeric="money"
               >
             </label>
-            <date-fields name="paymentDate" label="Payment date"/>
+            <date-fields name="paymentDate" label=f.paymentDate/>
             <label>
-              <span>Payment method</span>
+              <span>${f.paymentMethod}</span>
               <select name="paymentMethod">
-                <option value="">Not chosen (tick by hand)</option>
-                <option>Cash</option>
-                <option>Bank transfer</option>
-                <option>Mobile financial service</option>
-                <option>Cheque</option>
-                <option>Other</option>
+                <option value="">${f.paymentMethodNone}</option>
+                <for|method| of=f.paymentMethods>
+                  <option>${method}</option>
+                </for>
               </select>
             </label>
             <label>
-              <span>Cheque, transaction or reference number</span>
+              <span>${f.paymentReference}</span>
               <input name="paymentReference" maxlength="80" autocomplete="off">
             </label>
             <label class="billing-grid__span2">
-              <span>Bank or mobile financial service</span>
+              <span>${f.paymentProvider}</span>
               <input name="paymentProvider" maxlength="80" autocomplete="off">
             </label>
           </div>
@@ -192,30 +174,30 @@ import { dhakaDateInput } from "../../../lib/date.ts";
 
         <fieldset class="billing-group">
           <legend>
-            <span data-only="bill">Payment instructions and notes</span>
-            <span data-only="receipt" hidden>Notes</span>
+            <span data-only="bill">${f.instructionsLegend}</span>
+            <span data-only="receipt" hidden>${f.notesLegend}</span>
           </legend>
           <div class="billing-grid billing-grid--pair">
             <label data-only="bill">
-              <span>How to pay, such as a bank account or mobile wallet number</span>
+              <span>${f.paymentInstructions}</span>
               <textarea name="paymentInstructions" rows="2" maxlength="300"/>
             </label>
             <label>
-              <span>Terms or other notes to print</span>
+              <span>${f.notes}</span>
               <textarea name="notes" rows="2" maxlength="400"/>
             </label>
           </div>
         </fieldset>
 
         <fieldset class="billing-group">
-          <legend>Signature and stamp</legend>
+          <legend>${f.signatureLegend}</legend>
           <div class="billing-grid billing-grid--pair">
             <label>
-              <span>Signed by (name)</span>
+              <span>${f.signerName}</span>
               <input name="signerName" maxlength="80" autocomplete="off">
             </label>
             <label>
-              <span>Designation</span>
+              <span>${f.signerDesignation}</span>
               <input name="signerDesignation" maxlength="80" autocomplete="off">
             </label>
           </div>
@@ -226,12 +208,12 @@ import { dhakaDateInput } from "../../../lib/date.ts";
               width="600"
               height="200"
               role="img"
-              aria-label="Signature drawing area"
+              aria-label=f.signaturePad
               aria-describedby="signature-hint"
             />
             <div class="billing-sign-row__actions">
               <button class="btn btn--outline" type="button" data-signature-upload-button>
-                Upload signature image
+                ${f.uploadSignature}
               </button>
               <input
                 class="visually-hidden"
@@ -242,10 +224,10 @@ import { dhakaDateInput } from "../../../lib/date.ts";
                 data-signature-upload
               >
               <button class="btn btn--outline" type="button" data-signature-clear>
-                Clear signature
+                ${f.clearSignature}
               </button>
               <button class="btn btn--outline" type="button" data-stamp-upload-button>
-                Upload stamp image
+                ${f.uploadStamp}
               </button>
               <input
                 class="visually-hidden"
@@ -256,27 +238,21 @@ import { dhakaDateInput } from "../../../lib/date.ts";
                 data-stamp-upload
               >
               <button class="btn btn--outline" type="button" data-stamp-clear hidden>
-                Remove stamp
+                ${f.removeStamp}
               </button>
             </div>
           </div>
-          <p class="billing-hint" id="signature-hint">
-            Draw a signature in the box or upload pictures. Leave them empty to sign and stamp the
-            printed copy by hand; nothing is printed in their place.
-          </p>
+          <p class="billing-hint" id="signature-hint">${f.signatureHint}</p>
         </fieldset>
 
-        <p class="billing-note">
-          Details stay in this browser and are not saved by the website. Use your browser’s Save as
-          PDF option in the print dialog to keep a copy.
-        </p>
+        <p class="billing-note">${f.privacyNote}</p>
         <p class="billing-status" data-billing-status role="status"/>
       </form>
 
       <section class="billing-preview" data-preview hidden aria-labelledby="preview-title">
         <div class="billing-preview__toolbar">
-          <h2 id="preview-title">Live preview</h2>
-          <button class="btn btn--primary" type="button" data-print>Print or save as PDF</button>
+          <h2 id="preview-title">${text.previewTitle}</h2>
+          <button class="btn btn--primary" type="button" data-print>${text.printButton}</button>
         </div>
         <div class="billing-preview__viewport" data-preview-viewport>
           <div class="bill-paper" data-document data-print-preview/>
@@ -284,9 +260,24 @@ import { dhakaDateInput } from "../../../lib/date.ts";
       </section>
     </div>
   </div>
+  <!-- Text and organisation details for the document drawn by src/client/billing-tool.ts. -->
+  <html-script id="billing-text" type="application/json">${
+    JSON.stringify({
+      organisation: {
+        name: site.name,
+        description: site.organisationDescription,
+        address: site.address,
+        phone: site.phone,
+        email: site.email,
+        website: site.siteUrl,
+      },
+      document: text.document,
+      messages: text.messages,
+    })
+  }</html-script>
 </section>
 
-<html-script src="/js/billing-tool.js" defer/>
+<html-script type="module" src="/js/billing-tool.js"/>
 
 <style>
   /* A work tool, not a content page: less padding than other sections, and the full
@@ -393,6 +384,9 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .billing-form label > span:not(.billing-affix) {
     align-self: end;
   }
+  .billing-grid > .billing-grid__full {
+    grid-column: 1 / -1;
+  }
   .billing-add {
     align-self: end;
     justify-content: center;
@@ -437,7 +431,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     aspect-ratio: 3 / 1;
     border: 1px dashed var(--line);
     border-radius: var(--radius-sm);
-    background: #fff;
+    background: var(--doc-paper);
     cursor: crosshair;
     touch-action: none;
   }
@@ -493,8 +487,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     width: 210mm;
     min-height: 297mm;
     padding: 12mm;
-    background: #fff;
-    color: #20342a;
+    background: var(--doc-paper);
+    color: var(--doc-ink);
     box-shadow: var(--shadow);
   }
   /* At least one A4 page of content (297mm less the 12mm margins, with 1mm to spare so
@@ -504,7 +498,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     display: flex;
     flex-direction: column;
     min-height: 272mm;
-    color: #20342a;
+    color: var(--doc-ink);
     font:
       10pt/1.35 Arial,
       Helvetica,
@@ -513,8 +507,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .bill-print__draft {
     margin: 0 0 12px;
     padding: 6px 9px;
-    border: 1px dashed #b45309;
-    color: #92400e;
+    border: 1px dashed var(--doc-warning-border);
+    color: var(--doc-warning-ink);
     font-size: 9pt;
     font-weight: 700;
     letter-spacing: 0.5px;
@@ -523,14 +517,14 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .bill-print__topline {
     height: 5px;
     margin-bottom: 14px;
-    background: #087d46;
+    background: var(--doc-accent);
   }
   .bill-print__brand {
     display: flex;
     align-items: center;
     gap: 13px;
     padding-bottom: 10px;
-    border-bottom: 2px solid #087d46;
+    border-bottom: 2px solid var(--doc-accent);
   }
   .bill-print__logo {
     width: 66px;
@@ -541,19 +535,19 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__org h2 {
     margin: 0 0 2px;
-    color: #087d46;
+    color: var(--doc-accent);
     font-size: 21pt;
     letter-spacing: 0.8px;
   }
   .bill-print__name {
-    color: #264638;
+    color: var(--doc-organisation);
     font-size: 9.5pt;
     font-weight: 700;
   }
   .bill-print__address,
   .bill-print__contact {
     margin-top: 3px;
-    color: #5c6f64;
+    color: var(--doc-muted);
     font-size: 7.7pt;
   }
   .bill-print__head {
@@ -561,19 +555,19 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     text-align: right;
   }
   .bill-print__title {
-    color: #183d2b;
+    color: var(--doc-heading);
     font-size: 19pt;
     font-weight: 700;
   }
   .bill-print__tag {
     margin-top: 2px;
-    color: #718078;
+    color: var(--doc-tag);
     font-size: 8pt;
     letter-spacing: 0.7px;
   }
   .bill-print__meta {
     margin-top: 7px;
-    color: #506259;
+    color: var(--doc-meta);
     font-size: 8.2pt;
   }
   .bill-print__meta p {
@@ -588,12 +582,12 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .bill-print__field {
     min-height: 54px;
     padding: 7px 9px;
-    border: 1px solid #c8d6ce;
+    border: 1px solid var(--doc-field-border);
     border-radius: 3px;
   }
   .bill-print__label {
     margin-bottom: 6px;
-    color: #087d46;
+    color: var(--doc-accent);
     font-size: 7.5pt;
     font-weight: 700;
     letter-spacing: 0.7px;
@@ -604,7 +598,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     display: inline-block;
     min-width: 42mm;
     height: 1.15em;
-    border-bottom: 1px solid #9fb3a7;
+    border-bottom: 1px solid var(--doc-blank-line);
     vertical-align: bottom;
   }
   .bill-print__blank--block {
@@ -614,7 +608,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__section-title {
     margin: 14px 0 7px;
-    color: #087d46;
+    color: var(--doc-accent);
     font-size: 10.5pt;
     font-weight: 700;
   }
@@ -624,14 +618,14 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__table th {
     padding: 8px 9px;
-    background: #087d46;
-    color: white;
+    background: var(--doc-accent);
+    color: var(--doc-on-accent);
     font-size: 9pt;
     text-align: left;
   }
   .bill-print__table td {
     padding: 9px;
-    border: 1px solid #c5d3cb;
+    border: 1px solid var(--doc-table-border);
     vertical-align: top;
   }
   .bill-print__qty {
@@ -645,33 +639,33 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__period {
     margin-top: 6px;
-    color: #748179;
+    color: var(--doc-period);
     font-size: 8pt;
   }
   .bill-print__total td {
     padding: 10px 9px;
-    background: #edf5ef;
-    color: #193f2b;
+    background: var(--doc-total-bg);
+    color: var(--doc-total-ink);
     font-weight: 700;
   }
   .bill-print__words {
     margin: 8px 0 0;
-    color: #42564b;
+    color: var(--doc-body-soft);
     font-size: 9pt;
   }
   .bill-print__payment {
     margin-top: 14px;
     padding-top: 9px;
-    border-top: 1px solid #d5dfd9;
+    border-top: 1px solid var(--doc-divider);
   }
   .bill-print__payment h3 {
     margin: 0 0 5px;
-    color: #087d46;
+    color: var(--doc-accent);
     font-size: 9pt;
   }
   .bill-print__payment-line {
     min-height: 20px;
-    border-bottom: 1px solid #c8d6ce;
+    border-bottom: 1px solid var(--doc-field-border);
   }
   .bill-print__payment p,
   .bill-print__extra p {
@@ -687,7 +681,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__extra h3 {
     margin: 0 0 3px;
-    color: #087d46;
+    color: var(--doc-accent);
     font-size: 9pt;
     white-space: normal;
   }
@@ -705,7 +699,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   }
   .bill-print__sub td {
     padding: 6px 9px;
-    color: #42564b;
+    color: var(--doc-body-soft);
   }
   /* Only what was added: a signature (with the signer's details) and an uploaded stamp.
      With neither, nothing is printed, leaving room to sign and stamp by hand. */
@@ -728,7 +722,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
   .bill-print__sign-line {
     width: 64mm;
     padding-top: 4px;
-    border-top: 1px solid #20342a;
+    border-top: 1px solid var(--doc-ink);
     font-size: 8.5pt;
   }
   .bill-print__sign-line p {
@@ -747,8 +741,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     gap: 2px 16px;
     margin-top: 12px;
     padding-top: 6px;
-    border-top: 2px solid #087d46;
-    color: #5c6f64;
+    border-top: 2px solid var(--doc-accent);
+    color: var(--doc-muted);
     font-size: 7.5pt;
     break-inside: avoid;
   }
@@ -835,8 +829,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     body:has([data-billing-tool]) {
       display: block;
       min-height: auto;
-      background: #fff;
-      color: #20342a;
+      background: var(--doc-paper);
+      color: var(--doc-ink);
     }
     body:has([data-billing-tool]) > main,
     body:has([data-billing-tool]) .section.billing-page {

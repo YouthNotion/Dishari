@@ -42,6 +42,29 @@
   --footer-link-hover: #ffffff;
   --footer-link-hover-bg: rgb(255 255 255 / 0.1);
 
+  /* Printed documents (the staff billing tool): fixed colours for white paper, the same in
+     both themes, so the on-screen preview matches the printed or saved page. */
+  --doc-paper: #ffffff;
+  --doc-ink: #20342a;
+  --doc-signature-ink: #1b2a22;
+  --doc-accent: #087d46;
+  --doc-on-accent: #ffffff;
+  --doc-heading: #183d2b;
+  --doc-organisation: #264638;
+  --doc-total-ink: #193f2b;
+  --doc-total-bg: #edf5ef;
+  --doc-body-soft: #42564b;
+  --doc-meta: #506259;
+  --doc-muted: #5c6f64;
+  --doc-tag: #718078;
+  --doc-period: #748179;
+  --doc-blank-line: #9fb3a7;
+  --doc-table-border: #c5d3cb;
+  --doc-field-border: #c8d6ce;
+  --doc-divider: #d5dfd9;
+  --doc-warning-border: #b45309;
+  --doc-warning-ink: #92400e;
+
   --radius: 14px;
   --control-h: 40px; /* shared height: nav links, CTA, theme switch, menu button */
   --radius-sm: 8px;

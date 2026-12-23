@@ -59,12 +59,13 @@ test.describe("staff billing tool", () => {
     expect(paper!.width).toBeLessThanOrEqual(viewport!.width);
   });
 
-  test("prints a blank document with only the date filled in", async ({ page }) => {
+  test("prints a blank document with only the date and number filled in", async ({ page }) => {
     const sheet = page.locator("[data-document]");
     await expect(page.locator(".bill-print__draft")).toHaveCount(0);
     await expect(sheet.locator(".bill-print__date")).not.toBeEmpty();
-    // Blank lines for the number, recipient, contact details and amount in words.
-    expect(await sheet.locator(".bill-print__blank").count()).toBeGreaterThanOrEqual(4);
+    await expect(sheet.locator(".bill-print__meta")).toContainText(/Bill No\. DSH-B-\d{8}-\d{6}/);
+    // Blank lines for the recipient, contact details and amount in words.
+    expect(await sheet.locator(".bill-print__blank").count()).toBeGreaterThanOrEqual(3);
     await expect(sheet.locator("tr.is-blank")).toHaveCount(5);
     // No placeholder signature line or stamp box.
     await expect(sheet.locator(".bill-print__sign-line")).toHaveCount(0);
@@ -81,6 +82,51 @@ test.describe("staff billing tool", () => {
     await printButton(page).click();
     expect(await printCalls(page)).toBe(0);
     await expect(dateBoxes(page, "Issue date (required)")[0]).toBeFocused();
+  });
+
+  test("numbers the document from the date and time in Bangladesh", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-12-23T18:25:30Z"));
+    await page.reload();
+    const meta = page.locator("[data-document] .bill-print__meta");
+    // 18:25:30 UTC is 00:25:30 on the next day in Dhaka.
+    await expect(meta).toContainText("Bill No. DSH-B-20261224-002530");
+
+    // The number keeps its date and time and takes the document type's prefix.
+    await page.getByLabel("Document type").selectOption("receipt");
+    await expect(meta).toContainText("Receipt No. DSH-R-20261224-002530");
+    await page.getByLabel("Document type").selectOption("bill");
+    await expect(meta).toContainText("Bill No. DSH-B-20261224-002530");
+
+    // Printing uses the number. Printing again without changes keeps it, so a saved PDF and
+    // a paper copy match; the first change after printing starts a new document.
+    await page.getByLabel("Name or organisation").fill("First customer");
+    await printButton(page).click();
+    await expect(page.locator("[data-billing-status]")).toContainText(
+      "DSH-B-20261224-002530 is now used",
+    );
+    await page.clock.setFixedTime(new Date("2026-12-23T18:40:05Z"));
+    await printButton(page).click();
+    expect(await printCalls(page)).toBe(2);
+    await expect(meta).toContainText("Bill No. DSH-B-20261224-002530");
+    await page.getByLabel("Name or organisation").fill("Second customer");
+    await expect(meta).toContainText("Bill No. DSH-B-20261224-004005");
+    await expect(page.locator("[data-billing-status]")).toContainText("Ready to print");
+
+    // Changing the document type after printing is a change too.
+    await printButton(page).click();
+    await page.clock.setFixedTime(new Date("2026-12-23T18:41:00Z"));
+    await page.getByLabel("Document type").selectOption("receipt");
+    await expect(meta).toContainText("Receipt No. DSH-R-20261224-004100");
+
+    // While printing, the page title is the number: browsers name the saved PDF after it.
+    const title = await page.title();
+    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
+    await expect(page).toHaveTitle("DSH-R-20261224-004100");
+    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
+    await expect(page).toHaveTitle(title);
+
+    // It is printed only; the form has no field for it.
+    await expect(page.getByRole("textbox", { name: /^(Bill|Receipt) number$/ })).toHaveCount(0);
   });
 
   test("takes dates as day, month and year in three boxes", async ({ page }) => {
@@ -102,6 +148,17 @@ test.describe("staff billing tool", () => {
     await expect(year).toBeFocused();
     await page.keyboard.type("2027");
     await expect(page.locator(".bill-print__date")).toHaveText("5 November 2027");
+
+    // One digit is enough when no second digit could follow it: day 4–9, month 2–9.
+    await day.fill("");
+    await month.fill("");
+    await day.pressSequentially("7");
+    await expect(day).toHaveValue("07");
+    await expect(month).toBeFocused();
+    await page.keyboard.type("3");
+    await expect(month).toHaveValue("03");
+    await expect(year).toBeFocused();
+    await expect(page.locator(".bill-print__date")).toHaveText("7 March 2027");
 
     // A day that the month doesn't have makes the date invalid.
     await day.fill("31");
@@ -194,6 +251,14 @@ test.describe("staff billing tool", () => {
 
     await page.getByLabel("Discount (BDT)").fill("5000");
     await expect(page.locator(".bill-print__draft")).toBeVisible();
+
+    // Lakh and crore grouping, in figures and in words.
+    await page.getByLabel("Discount (BDT)").fill("");
+    await page.getByLabel("VAT or tax rate").fill("");
+    await page.getByLabel("Unit price (BDT)").fill("12500000");
+    await page.getByLabel("Qty").fill("1");
+    await expect(sheet.locator(".bill-print__total")).toContainText("BDT 1,25,00,000.00");
+    await expect(sheet).toContainText("one crore twenty-five lakh taka only");
   });
 
   test("checks the amount received on a receipt and states it in words", async ({ page }) => {

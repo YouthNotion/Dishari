@@ -122,11 +122,12 @@ changed and why. Do not merge your own pull request.
 | Images and favicons                                        | `public/img/` and `public/`                                   |
 
 Colours in `global.css` are semantic `light-dark()` tokens. Use or add tokens rather than
-hard-coding component colours. Keep the day/night switch's illustrative colours as its existing
-exception. The logo is the original full mark and wordmark; do not recolour, crop or redraw it.
+hard-coding component colours. Keep the day/night switch's illustrative colours and the billing
+document's fixed `--doc-*` tokens as the existing exceptions. The logo is the original full mark and wordmark; do not recolour, crop or redraw it.
 Browser scripts are authored in `src/client/` and compiled into `public/js/` by
-`npm run build:client`, which first clears the folder so renamed or deleted scripts leave nothing
-stale behind. The output is not committed: `npm run dev`, `test`, `build`, `preview` and
+`npm run build:client`. It compiles into a temporary folder and only then replaces the files, so
+a type error leaves the previous scripts in place, and it removes scripts whose source was renamed
+or deleted. The output is not committed: `npm run dev`, `test`, `build`, `preview` and
 `typecheck` all compile it first. The theme bootstrap output must remain synchronous before the stylesheet.
 
 ## Vercel deployment

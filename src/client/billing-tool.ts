@@ -1,9 +1,25 @@
+import {
+  amountInWords,
+  documentNumber,
+  fill,
+  money,
+  retypeDocumentNumber,
+  type DocumentKind,
+} from "./billing-format.js";
+
 type BillingLine = {
   description: string;
   /** The quantity as typed; empty means one when a price is given. */
   quantity: string;
   unitPriceCents: number | null;
   totalCents: number | null;
+};
+
+/** Text and organisation details from src/content.json, in the page's #billing-text block. */
+type BillingText = {
+  organisation: Record<"name" | "description" | "address" | "phone" | "email" | "website", string>;
+  document: Record<string, string> & { paymentMethods: string[] };
+  messages: Record<string, string>;
 };
 
 /** Width of an A4 sheet in CSS pixels (210mm at 96 pixels per inch). */
@@ -18,8 +34,18 @@ const viewport = root?.querySelector<HTMLElement>("[data-preview-viewport]");
 const paper = root?.querySelector<HTMLElement>("[data-document]");
 const pad = root?.querySelector<HTMLCanvasElement>("[data-signature-pad]");
 const padContext = pad?.getContext("2d");
+const text = readText();
 
-if (root && form && preview && viewport && paper && pad && padContext) {
+function readText(): BillingText | null {
+  try {
+    return JSON.parse(document.getElementById("billing-text")?.textContent ?? "null");
+  } catch {
+    return null;
+  }
+}
+
+if (root && form && preview && viewport && paper && pad && padContext && text) {
+  const { organisation: site, document: t, messages } = text;
   const documentType = form.querySelector<HTMLSelectElement>("[name='documentType']")!;
   const amountReceived = form.querySelector<HTMLInputElement>("[name='amountReceived']")!;
   const discount = form.querySelector<HTMLInputElement>("[name='discount']")!;
@@ -32,12 +58,6 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   const stamp = document.createElement("canvas");
   let hasSignature = false;
   let hasStamp = false;
-
-  const money = (cents: number) =>
-    new Intl.NumberFormat("en-BD", {
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2,
-    }).format(cents / 100);
 
   const escapeHtml = (value: string) =>
     value
@@ -89,7 +109,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   const numericKind = (target: EventTarget | null): NumericKind | null => {
     if (!(target instanceof HTMLInputElement)) return null;
     const kind = target.dataset.numeric;
-    return kind && kind in numericShape ? (kind as NumericKind) : null;
+    return kind && Object.hasOwn(numericShape, kind) ? (kind as NumericKind) : null;
   };
   const normalizeDigits = (text: string) =>
     text.replace(/[০-৯]/g, (digit) => String(digit.charCodeAt(0) - 0x09e6)).replace(/[,\s]/g, "");
@@ -121,16 +141,16 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   function numericError(input: HTMLInputElement) {
     const kind = numericKind(input);
     const value = input.value;
-    // Date parts are checked together, as a date, by dateError.
+    // Date parts are checked together, as a date, by checkDates.
     if (!kind || value === "" || kind === "day" || kind === "month" || kind === "year") return "";
     if (!fitsKind(kind, value) || !/\d/.test(value)) {
       return kind === "percent"
-        ? "Enter a percentage from 0 to 100."
+        ? messages.percent
         : kind === "count"
-          ? "Enter a whole number."
-          : "Enter an amount in numbers, such as 1250 or 1250.50.";
+          ? messages.count
+          : messages.money;
     }
-    if (kind === "count" && Number(value) < 1) return "Enter a whole number of 1 or more.";
+    if (kind === "count" && Number(value) < 1) return messages.countMinimum;
     return "";
   }
   // ----- Dates (day, month, year boxes from src/tags/date-fields.marko) -----
@@ -157,80 +177,12 @@ if (root && form && preview && viewport && paper && pad && padContext) {
       const empty = dateParts(group).every((part) => part === "");
       let message = "";
       if (empty && group.dataset.required !== undefined) {
-        message = "Enter the date as day, month and year.";
+        message = messages.dateRequired;
       } else if (!empty && !dateValue(group.dataset.date ?? "")) {
-        message = "Enter a real date as day, month and year, such as 23 / 12 / 2026.";
+        message = messages.dateInvalid;
       }
       boxes.forEach((box, index) => box.setCustomValidity(index === 0 ? message : ""));
     }
-  }
-
-  function wordsBelowHundred(number: number): string {
-    const ones = [
-      "zero",
-      "one",
-      "two",
-      "three",
-      "four",
-      "five",
-      "six",
-      "seven",
-      "eight",
-      "nine",
-      "ten",
-      "eleven",
-      "twelve",
-      "thirteen",
-      "fourteen",
-      "fifteen",
-      "sixteen",
-      "seventeen",
-      "eighteen",
-      "nineteen",
-    ];
-    const tens = [
-      "",
-      "",
-      "twenty",
-      "thirty",
-      "forty",
-      "fifty",
-      "sixty",
-      "seventy",
-      "eighty",
-      "ninety",
-    ];
-    if (number < 20) return ones[number] ?? "";
-    return `${tens[Math.floor(number / 10)]}${number % 10 ? `-${ones[number % 10]}` : ""}`;
-  }
-
-  function amountInWords(cents: number): string {
-    const value = Math.floor(cents / 100);
-    const poisha = cents % 100;
-    if (value === 0 && poisha === 0) return "zero taka only";
-    const scales = ["", "thousand", "lakh", "crore"];
-    const chunks: string[] = [];
-    let remaining = value;
-    let scale = 0;
-
-    while (remaining > 0 && scale < scales.length) {
-      const group = scale === 0 ? remaining % 1000 : remaining % 100;
-      remaining = scale === 0 ? Math.floor(remaining / 1000) : Math.floor(remaining / 100);
-      if (group) {
-        const hundreds = scale === 0 ? Math.floor(group / 100) : 0;
-        const rest = scale === 0 ? group % 100 : group;
-        let chunk = hundreds ? `${wordsBelowHundred(hundreds)} hundred` : "";
-        if (rest) chunk += `${chunk ? " " : ""}${wordsBelowHundred(rest)}`;
-        chunks.unshift(`${chunk}${scales[scale] ? ` ${scales[scale]}` : ""}`);
-      }
-      scale += 1;
-    }
-
-    if (remaining > 0)
-      return `${value.toLocaleString("en-BD")} taka${poisha ? ` and ${wordsBelowHundred(poisha)} poisha` : ""} only`;
-    const taka = value ? `${chunks.join(" ")} taka` : "";
-    const subunit = poisha ? `${taka ? " and " : ""}${wordsBelowHundred(poisha)} poisha` : "";
-    return `${taka}${subunit} only`;
   }
 
   function fieldValue(name: string) {
@@ -246,8 +198,16 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   /** The escaped field value, or a blank line to fill in by hand. */
   const orBlank = (name: string, block = false) => escapeHtml(fieldValue(name)) || blank(block);
 
+  const kindOf = (): DocumentKind => (documentType.value === "receipt" ? "receipt" : "bill");
+  /** The document number, made when the page opens. It is printed but not edited. */
+  let number = documentNumber(kindOf());
+  /** Set once the document has been printed or saved: its number belongs to that copy. */
+  let numberUsed = false;
+
   function updateDocumentType() {
-    const type = documentType.value === "receipt" ? "receipt" : "bill";
+    const type = kindOf();
+    // The number keeps its date and time and takes the document type's prefix.
+    number = retypeDocumentNumber(number, type);
     for (const element of form!.querySelectorAll<HTMLElement>("[data-only]")) {
       const hidden = element.dataset.only !== type;
       element.hidden = hidden;
@@ -293,9 +253,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   function announce(ready: boolean) {
     if (!status || ready === wasReady) return;
     wasReady = ready;
-    status.textContent = ready
-      ? "Ready to print. Empty fields print as blank lines to fill in by hand."
-      : "Fix the highlighted field before printing.";
+    status.textContent = ready ? messages.ready : messages.fixField;
   }
 
   function render() {
@@ -319,7 +277,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
       discountCents !== null &&
       discountCents > subtotalCents
     ) {
-      discount.setCustomValidity("The discount cannot be more than the subtotal.");
+      discount.setCustomValidity(messages.discountTooHigh);
     }
     const afterDiscount =
       subtotalCents === null ? null : Math.max(0, subtotalCents - (discountCents ?? 0));
@@ -330,20 +288,12 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     const receivedCents = isReceipt ? cents(amountReceived.value) : null;
     if (!amountReceived.validationMessage && isReceipt) {
       if (receivedCents === 0) {
-        amountReceived.setCustomValidity("Enter an amount above zero.");
+        amountReceived.setCustomValidity(messages.receivedZero);
       } else if (receivedCents !== null && totalCents !== null && receivedCents > totalCents) {
-        amountReceived.setCustomValidity("Amount received cannot be greater than the total.");
+        amountReceived.setCustomValidity(messages.receivedTooHigh);
       }
     }
     const ready = form!.checkValidity();
-
-    const site = {
-      name: root!.dataset.orgName ?? "Dishari",
-      address: root!.dataset.orgAddress ?? "",
-      phone: root!.dataset.orgPhone ?? "",
-      email: root!.dataset.orgEmail ?? "",
-      website: root!.dataset.orgWebsite ?? "",
-    };
 
     const filledRows = serviceLines.map(
       (line, index) => `
@@ -366,19 +316,19 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     const adjustments =
       discountCents || hasTax
         ? [
-            summaryRow("Subtotal", subtotalCents !== null ? money(subtotalCents) : ""),
-            discountCents ? summaryRow("Discount", `− ${money(discountCents)}`) : "",
+            summaryRow(t.subtotal, subtotalCents !== null ? money(subtotalCents) : ""),
+            discountCents ? summaryRow(t.discount, `− ${money(discountCents)}`) : "",
             hasTax
               ? summaryRow(
-                  `VAT or tax (${escapeHtml(String(taxRate))}%)`,
+                  escapeHtml(fill(t.tax, { rate: String(taxRate) })),
                   taxCents !== null ? money(taxCents) : "",
                 )
               : "",
           ].join("")
         : "";
     const total = summaryRow(
-      isReceipt ? "SERVICE TOTAL" : "TOTAL DUE",
-      totalCents !== null ? `BDT ${money(totalCents)}` : "",
+      isReceipt ? t.receiptTotal : t.billTotal,
+      totalCents !== null ? `${t.currency} ${money(totalCents)}` : "",
       "bill-print__total",
     );
 
@@ -389,17 +339,12 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     const method = fieldValue("paymentMethod");
     const methods = method
       ? escapeHtml(method)
-      : `<span class="bill-print__methods">${[
-          "Cash",
-          "Bank transfer",
-          "Mobile financial service",
-          "Cheque",
-        ]
-          .map((option) => `<span>☐ ${option}</span>`)
+      : `<span class="bill-print__methods">${t.paymentMethods
+          .map((option) => `<span>☐ ${escapeHtml(option)}</span>`)
           .join("")}</span>`;
     const balance =
       totalCents !== null && receivedCents !== null
-        ? `BDT ${money(totalCents - receivedCents)}`
+        ? `${t.currency} ${money(totalCents - receivedCents)}`
         : blank();
     const optional = (label: string, name: string) =>
       fieldValue(name) ? `<p><b>${label}:</b> ${escapeHtml(fieldValue(name))}</p>` : "";
@@ -407,19 +352,19 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     const paymentBlock = isReceipt
       ? `
       <div class="bill-print__payment">
-        <h3>Payment received</h3>
-        <p><b>Amount received:</b> ${receivedCents !== null ? `BDT ${money(receivedCents)}` : blank()}</p>
-        <p><b>Payment date:</b> ${escapeHtml(dateLabel(dateValue("paymentDate"))) || blank()}</p>
-        <p><b>Payment method:</b> ${methods}</p>
-        <p><b>Cheque or transaction no.:</b> ${orBlank("paymentReference")}</p>
-        ${optional("Bank or mobile financial service", "paymentProvider")}
-        <p><b>Balance due:</b> ${balance}</p>
+        <h3>${t.paymentTitle}</h3>
+        <p><b>${t.amountReceived}:</b> ${receivedCents !== null ? `${t.currency} ${money(receivedCents)}` : blank()}</p>
+        <p><b>${t.paymentDate}:</b> ${escapeHtml(dateLabel(dateValue("paymentDate"))) || blank()}</p>
+        <p><b>${t.paymentMethod}:</b> ${methods}</p>
+        <p><b>${t.paymentReference}:</b> ${orBlank("paymentReference")}</p>
+        ${optional(t.paymentProvider, "paymentProvider")}
+        <p><b>${t.balanceDue}:</b> ${balance}</p>
       </div>`
       : fieldValue("paymentInstructions")
-        ? `<div class="bill-print__extra"><h3>Payment instructions</h3>${escapeHtml(fieldValue("paymentInstructions"))}</div>`
+        ? `<div class="bill-print__extra"><h3>${t.paymentInstructions}</h3>${escapeHtml(fieldValue("paymentInstructions"))}</div>`
         : "";
     const notes = fieldValue("notes")
-      ? `<div class="bill-print__extra"><h3>Notes</h3>${escapeHtml(fieldValue("notes"))}</div>`
+      ? `<div class="bill-print__extra"><h3>${t.notes}</h3>${escapeHtml(fieldValue("notes"))}</div>`
       : "";
 
     const metaLine = (label: string, value: string) => `<p><b>${label}</b> ${value}</p>`;
@@ -441,49 +386,47 @@ if (root && form && preview && viewport && paper && pad && padContext) {
         ? `<div>
             ${hasSignature ? `<canvas class="bill-print__signature" width="${pad!.width}" height="${pad!.height}" data-signature-copy></canvas>` : ""}
             <div class="bill-print__sign-line">
-              <p><b>${isReceipt ? "Received by" : "Authorised signature"}</b></p>
+              <p><b>${isReceipt ? t.receiptSignature : t.billSignature}</b></p>
               ${signer ? `<p>${escapeHtml(signer)}</p>` : ""}
               ${designation ? `<p>${escapeHtml(designation)}</p>` : ""}
             </div>
           </div>`
         : "";
-    const draft = ready
-      ? ""
-      : `<p class="bill-print__draft">Draft: a field has an invalid value</p>`;
+    const draft = ready ? "" : `<p class="bill-print__draft">${t.draft}</p>`;
 
     paper!.innerHTML = `
       <article class="bill-print">
         ${draft}
         <div class="bill-print__topline"></div>
         <header class="bill-print__brand">
-          <img class="bill-print__logo" src="/img/logo.png" alt="Dishari logo">
+          <img class="bill-print__logo" src="/img/logo.png" alt="${escapeHtml(t.logoAlt)}">
           <div class="bill-print__org">
             <h2>${escapeHtml(site.name)}</h2>
-            <div class="bill-print__name">Legal Aid and Social Development Organization</div>
+            <div class="bill-print__name">${escapeHtml(site.description)}</div>
             <div class="bill-print__address">${escapeHtml(site.address)}</div>
-            <div class="bill-print__contact">Phone ${escapeHtml(site.phone)}; email ${escapeHtml(site.email)}</div>
+            <div class="bill-print__contact">${escapeHtml(fill(t.contact, { phone: site.phone, email: site.email }))}</div>
           </div>
           <div class="bill-print__head">
-            <div class="bill-print__title">${isReceipt ? "PAYMENT RECEIPT" : "SERVICE BILL"}</div>
-            <div class="bill-print__tag">${isReceipt ? "PAYMENT RECEIVED" : "SERVICE CHARGES"}</div>
+            <div class="bill-print__title">${isReceipt ? t.receiptTitle : t.billTitle}</div>
+            <div class="bill-print__tag">${isReceipt ? t.receiptTag : t.billTag}</div>
             <div class="bill-print__meta">
-              ${metaLine(isReceipt ? "Receipt No." : "Bill No.", orBlank("reference"))}
-              ${metaLine("Date", `<span class="bill-print__date">${escapeHtml(dateLabel(dateValue("issueDate"))) || blank()}</span>`)}
-              ${isReceipt ? optionalMeta("Against bill No.", "againstBill") : optionalMeta("Due date", "dueDate", true)}
-              ${optionalMeta("Customer ref.", "customerReference")}
+              ${metaLine(isReceipt ? t.receiptNumber : t.billNumber, escapeHtml(number))}
+              ${metaLine(t.date, `<span class="bill-print__date">${escapeHtml(dateLabel(dateValue("issueDate"))) || blank()}</span>`)}
+              ${isReceipt ? optionalMeta(t.againstBill, "againstBill") : optionalMeta(t.dueDate, "dueDate", true)}
+              ${optionalMeta(t.customerReference, "customerReference")}
             </div>
           </div>
         </header>
         <section class="bill-print__parties">
-          <div class="bill-print__field"><div class="bill-print__label">${isReceipt ? "Received from" : "Bill to"}</div><div>${orBlank("recipient", true)}</div></div>
-          <div class="bill-print__field"><div class="bill-print__label">Address / contact</div><div>${recipientDetails.length ? recipientDetails.join("<br>") : blank(true)}</div></div>
+          <div class="bill-print__field"><div class="bill-print__label">${isReceipt ? t.receivedFrom : t.billTo}</div><div>${orBlank("recipient", true)}</div></div>
+          <div class="bill-print__field"><div class="bill-print__label">${t.addressContact}</div><div>${recipientDetails.length ? recipientDetails.join("<br>") : blank(true)}</div></div>
         </section>
-        <div class="bill-print__section-title">Details of services</div>
-        <table class="bill-print__table"><thead><tr><th class="bill-print__sl">SL</th><th>Description</th><th class="bill-print__qty">Qty</th><th class="bill-print__unit">Unit price</th><th class="bill-print__money">Amount (BDT)</th></tr></thead>
+        <div class="bill-print__section-title">${t.servicesTitle}</div>
+        <table class="bill-print__table"><thead><tr><th class="bill-print__sl">${t.serialColumn}</th><th>${t.descriptionColumn}</th><th class="bill-print__qty">${t.quantityColumn}</th><th class="bill-print__unit">${t.unitPriceColumn}</th><th class="bill-print__money">${t.amountColumn}</th></tr></thead>
           <tbody>${filledRows.join("")}${emptyRows.join("")}${adjustments}${total}</tbody>
         </table>
-        ${fieldValue("servicePeriod") ? `<p class="bill-print__period"><b>Service period:</b> ${escapeHtml(fieldValue("servicePeriod"))}</p>` : ""}
-        <p class="bill-print__words"><b>${isReceipt ? "Amount received in words" : "Amount in words"}:</b> ${words}</p>
+        ${fieldValue("servicePeriod") ? `<p class="bill-print__period"><b>${t.servicePeriod}:</b> ${escapeHtml(fieldValue("servicePeriod"))}</p>` : ""}
+        <p class="bill-print__words"><b>${isReceipt ? t.receiptWords : t.billWords}:</b> ${words}</p>
         ${paymentBlock}
         ${notes}
         <div class="bill-print__sign">
@@ -491,7 +434,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
           ${hasStamp ? `<canvas class="bill-print__stamp" width="${stamp.width}" height="${stamp.height}" data-stamp-copy></canvas>` : ""}
         </div>
         <footer class="bill-print__footer">
-          <span>Valid only with an authorised signature and the official stamp of ${escapeHtml(site.name)}.</span>
+          <span>${escapeHtml(fill(t.validity, { name: site.name }))}</span>
           <span>${escapeHtml(site.website.replace(/^https?:\/\//, ""))} · ${escapeHtml(site.email)} · ${escapeHtml(site.phone)}</span>
         </footer>
       </article>`;
@@ -506,6 +449,20 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     announce(ready);
   }
 
+  /**
+   * Redraw after a change made by staff. The first change after printing starts the next
+   * document, so it gets a new number; printing again without changes keeps the number.
+   */
+  function update() {
+    if (numberUsed) {
+      number = documentNumber(kindOf());
+      numberUsed = false;
+      // Replace the "number used" message with the usual status.
+      wasReady = undefined;
+    }
+    render();
+  }
+
   /** Scale the A4 sheet down to the preview's width, keeping its printed layout. */
   function fitPaper() {
     const style = getComputedStyle(viewport!);
@@ -518,7 +475,10 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   padContext.lineWidth = 3;
   padContext.lineCap = "round";
   padContext.lineJoin = "round";
-  padContext.strokeStyle = "#1b2a22";
+  // The ink colour is the --doc-signature-ink token in public/css/global.css.
+  padContext.strokeStyle =
+    getComputedStyle(document.documentElement).getPropertyValue("--doc-signature-ink").trim() ||
+    "black";
   let drawing = false;
 
   const padPoint = (event: PointerEvent) => {
@@ -548,7 +508,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   const endStroke = () => {
     if (!drawing) return;
     drawing = false;
-    render();
+    update();
   };
   pad.addEventListener("pointerup", endStroke);
   pad.addEventListener("pointercancel", endStroke);
@@ -560,7 +520,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
   }
   form.querySelector("[data-signature-clear]")?.addEventListener("click", () => {
     clearSignature();
-    render();
+    update();
   });
   /** Read an uploaded image file, reporting a file that is not a readable image. */
   async function readImage(input: HTMLInputElement) {
@@ -570,7 +530,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
       return await createImageBitmap(file);
     } catch {
       input.value = "";
-      if (status) status.textContent = "That image could not be read. Try a PNG or JPEG file.";
+      if (status) status.textContent = messages.imageUnreadable;
       wasReady = undefined;
       return null;
     }
@@ -589,7 +549,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     padContext.drawImage(image, (pad.width - width) / 2, (pad.height - height) / 2, width, height);
     image.close();
     hasSignature = true;
-    render();
+    update();
   });
 
   // ----- Stamp -----
@@ -606,7 +566,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     image.close();
     hasStamp = true;
     if (stampClear) stampClear.hidden = false;
-    render();
+    update();
   });
   stampClear?.addEventListener("click", () => {
     hasStamp = false;
@@ -614,17 +574,27 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     stampClear.hidden = true;
     // The button just pressed is now hidden; keep keyboard focus nearby.
     form.querySelector<HTMLButtonElement>("[data-stamp-upload-button]")?.focus();
-    render();
+    update();
   });
 
   // ----- Form -----
   form.addEventListener("submit", (event) => event.preventDefault());
   form.addEventListener("input", (event) => {
     if (event.target === documentType) updateDocumentType();
-    // A full day or month box moves on to the next box of its date.
+    // A complete day or month moves on to the next box of its date. One digit is complete
+    // when no second digit could follow it: a day from 4 or a month from 2 is padded to 04.
     const target = event.target;
     const kind = numericKind(target);
     const deleting = event instanceof InputEvent && event.inputType.startsWith("delete");
+    if (
+      (kind === "day" || kind === "month") &&
+      !deleting &&
+      target instanceof HTMLInputElement &&
+      /^\d$/.test(target.value) &&
+      Number(target.value) > (kind === "day" ? 3 : 1)
+    ) {
+      target.value = target.value.padStart(2, "0");
+    }
     if (
       (kind === "day" || kind === "month") &&
       !deleting &&
@@ -636,7 +606,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
       ];
       boxes[boxes.indexOf(target) + 1]?.focus();
     }
-    if (event.target !== upload && event.target !== stampUpload) render();
+    if (event.target !== upload && event.target !== stampUpload) update();
   });
 
   form.querySelector<HTMLButtonElement>("[data-add-line]")?.addEventListener("click", () => {
@@ -646,7 +616,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     for (const input of clone.querySelectorAll<HTMLInputElement>("input")) input.value = "";
     lines.append(clone);
     updateRemoveButtons();
-    render();
+    update();
     clone.querySelector<HTMLInputElement>('[name="description"]')?.focus();
   });
 
@@ -657,7 +627,7 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     if (row && lines.querySelectorAll("[data-line]").length > 1) {
       row.remove();
       updateRemoveButtons();
-      render();
+      update();
     }
   });
 
@@ -665,11 +635,25 @@ if (root && form && preview && viewport && paper && pad && padContext) {
     render();
     // Shows the browser's message on the first invalid field and moves focus to it.
     if (!form.reportValidity()) {
-      if (status) status.textContent = "Fix the highlighted field before printing.";
+      if (status) status.textContent = messages.fixField;
       wasReady = undefined;
       return;
     }
+    numberUsed = true;
+    if (status) status.textContent = fill(messages.numberUsed, { number });
+    wasReady = undefined;
     window.print();
+  });
+
+  // Browsers name a PDF saved from the print dialog after the page title, so the saved file
+  // is named after the document number, such as DSH-B-20261223-142530.pdf. This also covers
+  // printing with Ctrl+P.
+  const pageTitle = document.title;
+  window.addEventListener("beforeprint", () => {
+    document.title = number;
+  });
+  window.addEventListener("afterprint", () => {
+    document.title = pageTitle;
   });
 
   updateDocumentType();
