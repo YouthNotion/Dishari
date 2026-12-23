@@ -14,6 +14,8 @@ import projectsMetadata from "../src/routes/projects/+meta.ts";
 import servicesMetadata from "../src/routes/services/+meta.ts";
 import trainingMetadata from "../src/routes/training/+meta.ts";
 import getInvolvedMetadata from "../src/routes/get-involved/+meta.ts";
+import billingMetadata from "../src/routes/staff/billing/+meta.ts";
+import { dhakaDateInput } from "../src/lib/date.ts";
 
 const { projects, serviceAreas, site, trainings } = content;
 
@@ -120,6 +122,15 @@ test("phone links are derived from the displayed number", () => {
     tel: "+8801864272727",
     whatsapp: "8801864272727",
   });
+});
+
+test("staff billing page is marked not to index", () => {
+  assert.equal(billingMetadata.noindex, true);
+  assert.equal(getPageMetadata("/staff/billing", billingMetadata).noindex, true);
+});
+
+test("billing date input uses the Dhaka calendar date in YYYY-MM-DD form", () => {
+  assert.equal(dhakaDateInput(new Date("2026-12-22T18:30:00.000Z")), "2026-12-23");
 });
 
 test("icon names are recognized only when the icon is supported", () => {

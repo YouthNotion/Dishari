@@ -59,6 +59,9 @@ import { getPageMetadata } from "../page-metadata.ts";
       <meta name="twitter:title" content=pageMetadata.title>
       <meta name="twitter:description" content=pageMetadata.description>
       <meta name="twitter:image" content=content.site.siteUrl + "/img/social-preview.png">
+      <if=pageMetadata.noindex>
+        <meta name="robots" content="noindex, nofollow">
+      </if>
       <link rel="icon" href="/img/favicon-32.png" type="image/png" sizes="32x32">
       <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
       <html-script src="/js/theme-init.js"/>

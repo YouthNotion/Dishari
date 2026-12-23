@@ -117,7 +117,8 @@ function measureLayout(page: Page) {
     for (let node = walker.nextNode(); node; node = walker.nextNode()) {
       const parent = node.parentElement;
       if (!node.textContent?.trim() || !parent || !visible(parent)) continue;
-      if (parent.closest(".visually-hidden, script, noscript")) continue;
+      // The billing preview is a scaled-down picture of a printed A4 page, not page text.
+      if (parent.closest(".visually-hidden, script, noscript, [data-print-preview]")) continue;
       smallestFont = Math.min(smallestFont, parseFloat(getComputedStyle(parent).fontSize));
     }
 
