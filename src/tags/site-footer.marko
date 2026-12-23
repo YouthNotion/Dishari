@@ -15,7 +15,7 @@ import { phoneLinks } from "../lib/phone.ts";
           href=content.site.facebookUrl
           rel="noopener"
           target="_blank"
-          aria-label="Facebook " + content.site.newTabNote
+          aria-label=content.site.facebookLabel + " " + content.site.newTabNote
         >
           <icon name="facebook" size=18/>
         </a>
@@ -25,7 +25,7 @@ import { phoneLinks } from "../lib/phone.ts";
           href="https://wa.me/" + phone.whatsapp
           rel="noopener"
           target="_blank"
-          aria-label="WhatsApp " + content.site.newTabNote
+          aria-label=content.site.whatsappLabel + " " + content.site.newTabNote
         >
           <icon name="whatsapp" size=18/>
         </a>
