@@ -110,3 +110,28 @@ export function fill(template: string, values: Record<string, string>) {
     Object.hasOwn(values, name) ? (values[name] ?? "") : whole,
   );
 }
+
+/** Characters outside ASCII and Latin-1 that the PDF's built-in fonts can still print. */
+const windows1252Extras = "€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ";
+
+/**
+ * Whether text can go in the PDF, whose built-in Helvetica covers English and Western European
+ * letters, digits and common symbols (the Windows-1252 set) but not Bengali or other scripts.
+ */
+export function isPrintable(text: string) {
+  for (const character of text) {
+    const code = character.codePointAt(0)!;
+    if (character === "\n" || character === "\r" || character === "\t") continue;
+    if ((code >= 0x20 && code <= 0x7e) || (code >= 0xa0 && code <= 0xff)) continue;
+    if (windows1252Extras.includes(character)) continue;
+    return false;
+  }
+  return true;
+}
+
+/** Text as the PDF's fonts can print it: a minus sign becomes a hyphen, tabs become spaces. */
+export function pdfText(text: string) {
+  return [...text.replaceAll("\u2212", "-").replaceAll("\t", " ").replaceAll("\r", "")]
+    .map((character) => (isPrintable(character) ? character : "?"))
+    .join("");
+}

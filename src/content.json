@@ -108,7 +108,7 @@
       "eyebrow": "Staff tool",
       "title": "Service bill and receipt",
       "lead": "Fill in whatever you know; every field except the issue date is optional. Anything left empty prints as a blank line to complete by hand. The preview updates as you type.",
-      "noscript": "This tool needs JavaScript to build the preview and print the document. Turn on JavaScript in your browser and reload the page.",
+      "noscript": "This tool needs JavaScript to build the preview and save the PDF. Turn on JavaScript in your browser and reload the page.",
       "formLabel": "Bill details",
       "form": {
         "documentLegend": "Document",
@@ -157,7 +157,7 @@
         "uploadStamp": "Upload stamp image",
         "removeStamp": "Remove stamp",
         "signatureHint": "Draw a signature in the box or upload pictures. Leave them empty to sign and stamp the printed copy by hand; nothing is printed in their place.",
-        "privacyNote": "Details stay in this browser and are not saved by the website. Use your browser’s Save as PDF option in the print dialog to keep a copy.",
+        "privacyNote": "Details stay in this browser and are not sent to the website. Save as PDF downloads the document to this device.",
         "day": "Day",
         "month": "Month",
         "year": "Year",
@@ -166,7 +166,6 @@
         "yearPlaceholder": "YYYY"
       },
       "previewTitle": "Live preview",
-      "printButton": "Print or save as PDF",
       "messages": {
         "percent": "Enter a percentage from 0 to 100.",
         "count": "Enter a whole number.",
@@ -177,10 +176,13 @@
         "discountTooHigh": "The discount cannot be more than the subtotal.",
         "receivedZero": "Enter an amount above zero.",
         "receivedTooHigh": "Amount received cannot be greater than the total.",
-        "ready": "Ready to print. Empty fields print as blank lines to fill in by hand.",
-        "fixField": "Fix the highlighted field before printing.",
+        "ready": "Ready to save. Empty fields print as blank lines to fill in by hand.",
+        "fixField": "Fix the highlighted field before saving.",
         "imageUnreadable": "That image could not be read. Try a PNG or JPEG file.",
-        "numberUsed": "Number {number} is now used. Your next change starts a new document with a new number."
+        "numberUsed": "Saved as {number}.pdf. Your next change starts a new document with a new number.",
+        "englishOnly": "Use English letters, numbers and common symbols. The PDF cannot show other scripts.",
+        "saving": "Making the PDF…",
+        "saveFailed": "The PDF could not be made. Reload the page and try again."
       },
       "document": {
         "logoAlt": "Dishari logo",
@@ -226,8 +228,12 @@
         "billSignature": "Authorised signature",
         "receiptSignature": "Received by",
         "draft": "Draft: a field has an invalid value",
-        "validity": "Valid only with an authorised signature and the official stamp of {name}."
-      }
+        "validity": "Valid only with an authorised signature and the official stamp of {name}.",
+        "continued": "continued",
+        "page": "Page {page} of {pages}"
+      },
+      "saveButton": "Save as PDF",
+      "printNote": "To print a bill or receipt, use Save as PDF on this page, then print the PDF."
     }
   },
   "serviceAreas": [

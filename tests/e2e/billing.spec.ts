@@ -1,23 +1,46 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Page } from "@playwright/test";
 
 // The staff bill and receipt tool: a live A4 preview beside the form. Every field except the
 // issue date is optional; empty fields print as blank lines to complete by hand. A signature
 // and a stamp print only when they are added, leaving the space free to sign and stamp.
 
-declare global {
-  interface Window {
-    __printCalls?: number;
+/** The text and page sizes of a saved PDF, read with pdf.js as a PDF viewer would. */
+async function readPdf(path: string) {
+  const { getDocument } = await import("pdfjs-dist/legacy/build/pdf.mjs");
+  const task = getDocument({ data: new Uint8Array(await readFile(path)) });
+  const pdf = await task.promise;
+  const pages: { text: string; width: number; height: number }[] = [];
+  for (let number = 1; number <= pdf.numPages; number += 1) {
+    const page = await pdf.getPage(number);
+    const content = await page.getTextContent();
+    const [, , width, height] = page.view;
+    pages.push({
+      text: content.items.map((item) => ("str" in item ? item.str : "")).join(" "),
+      width: Math.round(width!),
+      height: Math.round(height!),
+    });
   }
+  await task.destroy();
+  return pages;
 }
 
-/** Replace window.print with a counter, so tests can see whether printing started. */
-async function stubPrint(page: Page) {
-  await page.addInitScript(() => {
-    window.__printCalls = 0;
-    window.print = () => {
-      window.__printCalls = (window.__printCalls ?? 0) + 1;
-    };
-  });
+const saveButton = (page: Page) => page.getByRole("button", { name: "Save as PDF" });
+
+/** Click Save as PDF and read the downloaded file. */
+async function savePdf(page: Page) {
+  const download = page.waitForEvent("download");
+  await saveButton(page).click();
+  const file = await download;
+  const pages = await readPdf((await file.path())!);
+  return { name: file.suggestedFilename(), pages, text: pages.map((p) => p.text).join(" ") };
+}
+
+/** Count downloads, to check that an invalid document is not saved. */
+function countDownloads(page: Page) {
+  const count = { downloads: 0 };
+  page.on("download", () => (count.downloads += 1));
+  return count;
 }
 
 /** The day, month and year boxes of a date group, by the group's label. */
@@ -33,9 +56,6 @@ async function fillDate(page: Page, label: string, date: string) {
   for (const [index, box] of boxes.entries()) await box.fill(parts[index] ?? "");
 }
 
-const printCalls = (page: Page) => page.evaluate(() => window.__printCalls ?? 0);
-const printButton = (page: Page) => page.getByRole("button", { name: "Print or save as PDF" });
-
 /** Any small PNG stands in for an uploaded picture of a signature. */
 const signatureImage = "public/img/favicon-32.png";
 
@@ -43,7 +63,6 @@ test.describe("staff billing tool", () => {
   test.use({ viewport: { width: 1280, height: 900 } });
 
   test.beforeEach(async ({ page }) => {
-    await stubPrint(page);
     await page.goto("/staff/billing");
   });
 
@@ -71,16 +90,21 @@ test.describe("staff billing tool", () => {
     await expect(sheet.locator(".bill-print__sign-line")).toHaveCount(0);
     await expect(sheet.locator(".bill-print__stamp")).toHaveCount(0);
 
-    await printButton(page).click();
-    expect(await printCalls(page)).toBe(1);
+    const pdf = await savePdf(page);
+    expect(pdf.name).toMatch(/^DSH-B-\d{8}-\d{6}\.pdf$/);
+    expect(pdf.pages).toHaveLength(1);
+    expect(pdf.text).toContain("SERVICE BILL");
+    expect(pdf.text).toContain(pdf.name.replace(".pdf", ""));
   });
 
   test("requires the issue date", async ({ page }) => {
+    const count = countDownloads(page);
     await fillDate(page, "Issue date (required)", "");
     await expect(page.locator(".bill-print__draft")).toBeVisible();
 
-    await printButton(page).click();
-    expect(await printCalls(page)).toBe(0);
+    await saveButton(page).click();
+    await expect(page.locator("[data-billing-status]")).toContainText("Fix the highlighted field");
+    expect(count.downloads).toBe(0);
     await expect(dateBoxes(page, "Issue date (required)")[0]).toBeFocused();
   });
 
@@ -97,33 +121,25 @@ test.describe("staff billing tool", () => {
     await page.getByLabel("Document type").selectOption("bill");
     await expect(meta).toContainText("Bill No. DSH-B-20261224-002530");
 
-    // Printing uses the number. Printing again without changes keeps it, so a saved PDF and
-    // a paper copy match; the first change after printing starts a new document.
+    // Saving uses the number, which names the file. Saving again without changes keeps it,
+    // so copies match; the first change after saving starts a new document.
     await page.getByLabel("Name or organisation").fill("First customer");
-    await printButton(page).click();
+    expect((await savePdf(page)).name).toBe("DSH-B-20261224-002530.pdf");
     await expect(page.locator("[data-billing-status]")).toContainText(
-      "DSH-B-20261224-002530 is now used",
+      "Saved as DSH-B-20261224-002530.pdf",
     );
     await page.clock.setFixedTime(new Date("2026-12-23T18:40:05Z"));
-    await printButton(page).click();
-    expect(await printCalls(page)).toBe(2);
-    await expect(meta).toContainText("Bill No. DSH-B-20261224-002530");
+    expect((await savePdf(page)).name).toBe("DSH-B-20261224-002530.pdf");
     await page.getByLabel("Name or organisation").fill("Second customer");
     await expect(meta).toContainText("Bill No. DSH-B-20261224-004005");
-    await expect(page.locator("[data-billing-status]")).toContainText("Ready to print");
+    await expect(page.locator("[data-billing-status]")).toContainText("Ready to save");
 
-    // Changing the document type after printing is a change too.
-    await printButton(page).click();
+    // Changing the document type after saving is a change too.
+    await savePdf(page);
     await page.clock.setFixedTime(new Date("2026-12-23T18:41:00Z"));
     await page.getByLabel("Document type").selectOption("receipt");
     await expect(meta).toContainText("Receipt No. DSH-R-20261224-004100");
-
-    // While printing, the page title is the number: browsers name the saved PDF after it.
-    const title = await page.title();
-    await page.evaluate(() => window.dispatchEvent(new Event("beforeprint")));
-    await expect(page).toHaveTitle("DSH-R-20261224-004100");
-    await page.evaluate(() => window.dispatchEvent(new Event("afterprint")));
-    await expect(page).toHaveTitle(title);
+    expect((await savePdf(page)).name).toBe("DSH-R-20261224-004100.pdf");
 
     // It is printed only; the form has no field for it.
     await expect(page.getByRole("textbox", { name: /^(Bill|Receipt) number$/ })).toHaveCount(0);
@@ -290,13 +306,12 @@ test.describe("staff billing tool", () => {
     await expect(sheet.locator(".bill-print__sign-line")).toContainText("Received by");
   });
 
-  test("a value left in a hidden field does not block printing", async ({ page }) => {
+  test("a value left in a hidden field does not block saving", async ({ page }) => {
     await page.getByLabel("Document type").selectOption("receipt");
     await page.getByLabel("Amount received (BDT)").fill("0");
     await page.getByLabel("Document type").selectOption("bill");
 
-    await printButton(page).click();
-    expect(await printCalls(page)).toBe(1);
+    expect((await savePdf(page)).pages).toHaveLength(1);
   });
 
   test("adds and removes service lines, keeping at least one", async ({ page }) => {
@@ -343,26 +358,78 @@ test.describe("staff billing tool", () => {
     await expect(sheet.locator("[data-signature-copy]")).toHaveCount(1);
   });
 
-  test("keeps a short document on one A4 page, signed at the bottom", async ({ page }) => {
+  test("saves the preview's text as a one-page A4 PDF", async ({ page }) => {
+    await page.getByLabel("Document type").selectOption("receipt");
+    await page.getByLabel("Name or organisation").fill("Noakhali Youth Club");
+    await page.getByLabel("Address").fill("Maijdee Court, Noakhali");
+    await page.getByLabel("Description").fill("Legal aid consultation");
+    await page.getByLabel("Qty").fill("2");
+    await page.getByLabel("Unit price (BDT)").fill("1250.50");
+    await page.getByLabel("VAT or tax rate").fill("15");
+    await page.getByLabel("Amount received (BDT)").fill("2000");
+    await page.getByLabel("Terms or other notes to print").fill("Thank you.");
     await page.getByLabel("Signed by (name)").fill("Rahima Begum");
-    await page.emulateMedia({ media: "print" });
+    const chooser = page.waitForEvent("filechooser");
+    await page.getByRole("button", { name: "Upload stamp image" }).click();
+    await (await chooser).setFiles(signatureImage);
 
-    // Measure the print layout once it has settled after switching to print media.
-    const gaps = () =>
-      page.evaluate(() => {
-        const box = (selector: string) => document.querySelector(selector)!.getBoundingClientRect();
-        const article = box(".bill-print");
-        return {
-          belowFooter: Math.round(article.bottom - box(".bill-print__footer").bottom),
-          signatureInLastQuarter:
-            box(".bill-print__sign-line").top > article.top + article.height * 0.75,
-        };
-      });
-    await expect.poll(gaps).toEqual({ belowFooter: 0, signatureInLastQuarter: true });
+    const pdf = await savePdf(page);
+    expect(pdf.pages).toEqual([expect.objectContaining({ width: 595, height: 842 })]);
+    // Every piece of text in the preview is in the PDF, as text that can be copied.
+    const preview = await page.locator("[data-document] .bill-print").innerText();
+    // The PDF draws the payment methods' tick boxes as squares, not as characters.
+    const squash = (text: string) => text.replaceAll("−", "-").replace(/[\s☐]+/g, "");
+    for (const line of preview
+      .split("\n")
+      .map((part) => part.trim())
+      .filter(Boolean)) {
+      for (const piece of line.split("\t").filter((part) => part.trim())) {
+        expect(squash(pdf.text), `"${piece}" in the PDF`).toContain(squash(piece));
+      }
+    }
+    expect(pdf.text).toContain("two thousand taka only");
+    expect(pdf.text).toContain("Received by");
+  });
 
-    const pdf = await page.pdf({ printBackground: true, preferCSSPageSize: true });
-    expect(pdf.toString("latin1").match(/\/Type\s*\/Page\b(?!s)/g)).toHaveLength(1);
-    await expect(page.locator(".bill-print__footer")).toContainText("official stamp of Dishari");
+  test("continues a long bill on further pages with headers and page numbers", async ({ page }) => {
+    const items = 40;
+    for (let index = 0; index < items; index += 1) {
+      if (index) await page.getByRole("button", { name: "Add service line" }).click();
+      await page
+        .getByLabel("Description")
+        .nth(index)
+        .fill(`Service item ${index + 1}.`);
+      await page.getByLabel("Unit price (BDT)").nth(index).fill("100");
+    }
+
+    const { pages } = await savePdf(page);
+    expect(pages.length).toBeGreaterThan(1);
+    pages.forEach((sheet, index) => {
+      expect(sheet).toMatchObject({ width: 595, height: 842 });
+      expect(sheet.text).toContain(`Page ${index + 1} of ${pages.length}`);
+      // Every page after the first has the short header and the table's column headings.
+      if (index) expect(sheet.text).toContain("SERVICE BILL (continued)");
+      expect(sheet.text).toContain("Unit price");
+    });
+    // Each line once, none split or lost; the total and its amount in words together.
+    const all = pages.map((sheet) => sheet.text).join(" ");
+    for (let index = 1; index <= items; index += 1) {
+      expect(all.split(`Service item ${index}.`)).toHaveLength(2);
+    }
+    const last = pages.at(-1)!.text;
+    expect(last).toContain("BDT 4,000.00");
+    expect(last).toContain("four thousand taka only");
+  });
+
+  test("accepts only text that the PDF can show", async ({ page }) => {
+    const name = page.getByLabel("Name or organisation");
+    await name.fill("José’s café – Noakhali");
+    expect(await name.evaluate((input: HTMLInputElement) => input.validationMessage)).toBe("");
+    await name.fill("নোয়াখালী যুব ক্লাব");
+    expect(await name.evaluate((input: HTMLInputElement) => input.validationMessage)).toMatch(
+      /English letters/,
+    );
+    await expect(page.locator(".bill-print__draft")).toBeVisible();
   });
 
   test("adds an uploaded stamp and removes it", async ({ page }) => {
@@ -413,15 +480,15 @@ test.describe("staff billing tool", () => {
     await expect(discount).toHaveValue("200");
   });
 
-  test("prints only the document", async ({ page }) => {
+  test("printing the page shows only a note to save the PDF", async ({ page }) => {
+    const note = page.locator(".billing-print-note");
+    await expect(note).toBeHidden();
     await page.emulateMedia({ media: "print" });
+    await expect(note).toBeVisible();
+    await expect(note).toContainText("use Save as PDF");
     await expect(page.locator("[data-billing-form]")).toBeHidden();
+    await expect(page.locator("[data-preview]")).toBeHidden();
     await expect(page.locator(".site-header")).toBeHidden();
-    await expect(printButton(page)).toBeHidden();
-    await expect(page.locator("[data-document]")).toBeVisible();
-    expect(await page.locator("[data-document]").evaluate((el) => getComputedStyle(el).zoom)).toBe(
-      "1",
-    );
   });
 });
 

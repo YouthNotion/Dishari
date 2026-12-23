@@ -11,6 +11,8 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     <p class="eyebrow">${text.eyebrow}</p>
     <h1 id="billing-title" class="section__title">${text.title}</h1>
     <p class="lead">${text.lead}</p>
+    <!-- Shown only when the page itself is printed: the document is printed from its PDF. -->
+    <p class="billing-print-note">${text.printNote}</p>
     <noscript>
       <p class="billing-noscript">${text.noscript}</p>
     </noscript>
@@ -252,7 +254,7 @@ import { dhakaDateInput } from "../../../lib/date.ts";
       <section class="billing-preview" data-preview hidden aria-labelledby="preview-title">
         <div class="billing-preview__toolbar">
           <h2 id="preview-title">${text.previewTitle}</h2>
-          <button class="btn btn--primary" type="button" data-print>${text.printButton}</button>
+          <button class="btn btn--primary" type="button" data-save-pdf>${text.saveButton}</button>
         </div>
         <div class="billing-preview__viewport" data-preview-viewport>
           <div class="bill-paper" data-document data-print-preview/>
@@ -480,8 +482,9 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     background: var(--tint);
     overflow-x: hidden;
   }
-  /* An A4 sheet with print margins. src/client/billing-tool.ts scales it down with zoom to
-     fit the viewport, so the preview keeps the printed page's proportions and line breaks. */
+  /* An A4 sheet with the PDF's 12mm margins. src/client/billing-tool.ts scales it down with
+     zoom to fit the viewport, so the preview keeps the page's proportions and line breaks.
+     src/client/billing-pdf.ts draws the PDF with the same sizes and colours. */
   .bill-paper {
     box-sizing: border-box;
     width: 210mm;
@@ -491,9 +494,9 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     color: var(--doc-ink);
     box-shadow: var(--shadow);
   }
-  /* At least one A4 page of content (297mm less the 12mm margins, with 1mm to spare so
-     rounding never spills onto a second page), so the signature, stamp and footer sit at
-     the bottom of the page. */
+  /* At least one A4 page of content (297mm less the 12mm margins, less 1mm), so the
+     signature, stamp and footer sit at the bottom of the page, as in the PDF. A long bill
+     makes the sheet longer here; the PDF continues it on further pages. */
   .bill-print {
     display: flex;
     flex-direction: column;
@@ -663,10 +666,6 @@ import { dhakaDateInput } from "../../../lib/date.ts";
     color: var(--doc-accent);
     font-size: 9pt;
   }
-  .bill-print__payment-line {
-    min-height: 20px;
-    border-bottom: 1px solid var(--doc-field-border);
-  }
   .bill-print__payment p,
   .bill-print__extra p {
     margin: 4px 0;
@@ -778,68 +777,21 @@ import { dhakaDateInput } from "../../../lib/date.ts";
       padding: 8px;
     }
   }
-  @page {
-    size: A4;
-    margin: 12mm;
+  /* The page is not printed: bills and receipts are printed from their saved PDF. Printing
+     the page shows only a note saying so. */
+  .billing-print-note {
+    display: none;
   }
   @media print {
     body:has([data-billing-tool]) > .site-header,
     body:has([data-billing-tool]) > .site-footer,
     body:has([data-billing-tool]) > .skip-link,
-    .billing-form,
-    .billing-preview__toolbar,
-    .billing-tool > .eyebrow,
-    .billing-tool > h1,
-    .billing-tool > .lead {
+    .container.billing-tool > :not(.billing-print-note) {
       display: none !important;
     }
-    .billing-workspace,
-    .billing-preview {
-      display: block !important;
-      position: static !important;
-      max-height: none !important;
-      margin: 0;
-      overflow: visible !important;
-    }
-    .billing-preview__viewport {
-      max-height: none !important;
-      padding: 0;
-      border: 0;
-      background: none;
-      overflow: visible !important;
-    }
-    /* @page supplies the margins; undo the on-screen sheet and its scaling. */
-    .bill-paper {
-      width: auto;
-      min-height: 0;
-      padding: 0;
-      box-shadow: none;
-      zoom: 1 !important;
-    }
-    .bill-print__brand,
-    .bill-print__field,
-    .bill-print__table th,
-    .bill-print__table td,
-    .bill-print__total td,
-    .bill-print__payment,
-    .bill-print__payment-line {
-      print-color-adjust: exact;
-      -webkit-print-color-adjust: exact;
-    }
-    body:has([data-billing-tool]) {
+    .container.billing-tool > .billing-print-note {
       display: block;
-      min-height: auto;
-      background: var(--doc-paper);
-      color: var(--doc-ink);
-    }
-    body:has([data-billing-tool]) > main,
-    body:has([data-billing-tool]) .section.billing-page {
-      margin: 0;
-      padding: 0;
-    }
-    .container.billing-tool {
-      max-width: none;
-      padding: 0;
+      font-size: 14pt;
     }
   }
 </style>

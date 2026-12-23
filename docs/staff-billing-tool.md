@@ -2,7 +2,7 @@
 
 The tool is available at `/staff/billing`. It supports a service bill and a payment
 receipt. It does not save customer or payment information: the document is built in the
-browser, and the browser print dialog can save it as PDF. The page is marked `noindex` so
+browser, and **Save as PDF** downloads it to the device; nothing is sent to the website. The page is marked `noindex` so
 search engines do not index it. It is not password protected: a document is only valid
 once it is signed and carries the organisation's official stamp, which is added by hand.
 
@@ -10,8 +10,8 @@ once it is signed and carries the organisation's official stamp, which is added 
 
 An A4 preview beside the form (below it on narrow screens) updates as details are typed.
 It shows the whole page and scrolls with the page.
-If a field holds an invalid value, the preview is marked as a draft and the print button
-points to that field instead of printing. The tool needs JavaScript; without it the page
+If a field holds an invalid value, the preview is marked as a draft and Save as PDF points
+to that field instead of saving. The tool needs JavaScript; without it the page
 says so.
 
 ## Fields
@@ -45,18 +45,35 @@ count is written out in full, as in "one hundred crore".
 There is no database, so numbers are made from the date and time in Bangladesh, to the
 second, when the page opens: `DSH-B-YYYYMMDD-HHMMSS` for a bill and `DSH-R-YYYYMMDD-HHMMSS`
 for a receipt, such as `DSH-B-20261223-142530`. Switching between bill and receipt changes
-only the prefix. The number is printed on the document and cannot be edited, and a PDF
-saved from the print dialog is named after it, such as `DSH-B-20261223-142530.pdf`.
+only the prefix. The number is printed on the document and cannot be edited, and the saved
+PDF is named after it, such as `DSH-B-20261223-142530.pdf`.
 
-Printing or saving uses the number. Printing again without changing anything keeps it, so a
-saved PDF and a paper copy match. The first change after that, such as typing the next
+Saving uses the number. Saving again without changing anything keeps it, so every copy of
+the same document matches. The first change after that, such as typing the next
 customer's name or switching between bill and receipt, starts a new document with a new
 number; the status line under the form says so.
 
-- A correction made after printing gets a new number, like any other change.
+- A correction made after saving gets a new number, like any other change.
 - Two documents started in the same second, for example in two browser tabs, get the same
   number, and nothing records which numbers were issued. Keep a register of issued numbers
   if the organisation needs one.
+
+## Save as PDF and printing
+
+Save as PDF makes the PDF in the browser with [pdf-lib](https://pdf-lib.js.org/), served
+from the site itself (`/js/vendor/`, copied there by `scripts/build-client.mjs`) and loaded
+only when the button is first used. The PDF holds real text, so it can be searched and its
+details copied, and it uses the same sizes and `--doc-*` colours as the preview. To print a
+document, save the PDF and print it; printing the page itself shows only a note saying so.
+
+A bill too long for one page continues on further pages. Each later page has a short header
+with the document number, the table's column headings are repeated, no service line is split
+between pages, and every page is numbered ("Page 1 of 2"). The totals and the amount in words
+stay together, and the signature, stamp and footer close the last page.
+
+The PDF uses the built-in Helvetica font, which covers English and Western European text.
+Fields reject other scripts, such as Bengali, with a message, because the PDF could not show
+them. Bengali digits typed in number fields are still converted to 0–9.
 
 ## Blank fields
 

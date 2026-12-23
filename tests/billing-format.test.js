@@ -4,8 +4,10 @@ import {
   amountInWords,
   documentNumber,
   fill,
+  isPrintable,
   money,
   numberInWords,
+  pdfText,
   retypeDocumentNumber,
 } from "../src/client/billing-format.ts";
 
@@ -63,4 +65,19 @@ test("templates are filled from named values", () => {
   assert.equal(fill("VAT or tax ({rate}%)", { rate: "15" }), "VAT or tax (15%)");
   assert.equal(fill("Hello {missing}", {}), "Hello {missing}");
   assert.equal(fill("{toString}", {}), "{toString}");
+});
+
+test("only text that the PDF's built-in fonts can show is printable", () => {
+  assert.equal(isPrintable("Noakhali Youth Club, Road 8 #12 (2nd floor)"), true);
+  assert.equal(isPrintable("José’s café – €100 • naïve\nline two\ttab"), true);
+  assert.equal(isPrintable("নোয়াখালী"), false);
+  assert.equal(isPrintable("Rahim ২"), false);
+  assert.equal(isPrintable("emoji 🙂"), false);
+  assert.equal(isPrintable("−"), false);
+});
+
+test("text is made printable for the PDF", () => {
+  assert.equal(pdfText("− 100.00"), "- 100.00");
+  assert.equal(pdfText("a\tb\r\n"), "a b\n");
+  assert.equal(pdfText("Club নো"), "Club ??");
 });
